@@ -1,0 +1,33 @@
+# Copy .env.example to .env, fill it in, then   docker compose up -d --build   (after   docker network create team2429   once per server)
+#
+#   scope   the Scope2429 website.  Its port is NOT published: only the team's Cloudflare Tunnel (tunnel2429/) reaches it, as
+#           http://scope:8000 on the shared network.  (The tunnel used to live in this file; moving from that setup, run
+#           docker compose up -d --remove-orphans  once, to stop the old tunnel container.)
+services:
+  scope:
+    build:
+      context: ..
+      dockerfile: scope2429_web/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    # the tunnel's token belongs to tunnel2429/ only: should an old .env still hold it, the website (which reads files from strangers)
+    # is never given it
+    environment:
+      TUNNEL_TOKEN: ""
+    # the logs, metadata and any MP4s: a dataset on the NAS, writable by user 1000 (or change `user:` to match the dataset's owner)
+    volumes:
+      - ${DATA_PATH:-./data}:/data
+    expose:
+      - "8000"
+    networks: [default, team2429]
+    # a render uses every core it is given for minutes; leave the NAS room for its other jobs
+    deploy:
+      resources:
+        limits:
+          cpus: "${SCOPE_CPUS:-2}"
+          memory: "${SCOPE_MEM:-3g}"
+
+networks:
+  team2429:                # the private network the team's Cloudflare Tunnel (tunnel2429/) reaches every site on
+    name: team2429
+    external: true         # made once per server:  sudo docker network create team2429

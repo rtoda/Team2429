@@ -1,0 +1,88 @@
+/* Skill2429 (static/skills.html).  The colors, panels, buttons and tables come from Gear2429's app.css; this adds the trees. */
+body:not(.mentor) .mentor-only { display: none !important; }
+body:not(.mentor):not(.signer) .signer-only { display: none !important; }
+main { margin-bottom: 40px; }
+.cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); margin-bottom: 14px; }
+.tcard { display: flex; flex-direction: column; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+         padding: 10px 12px; color: var(--ink); }
+.tcard:hover { border-color: var(--accent); }
+.tcard .ic { font-size: 22px; line-height: 1; }
+.tcard b { font-size: 15px; }
+.tcard .n { font-size: 12px; color: var(--dim); }
+.tcard.locked { opacity: .6; }
+.bar > i.done { background: var(--good); }
+
+/* the students x trees table: a cell's fill shows how far along */
+.ptable td.p { text-align: center; white-space: nowrap; min-width: 62px; font-size: 13px;
+               background: linear-gradient(to right, var(--good-bg) var(--pct, 0%), transparent var(--pct, 0%)); }
+.ptable td.p.full { font-weight: 700; color: var(--good); }
+.ptable th.p { text-align: center; }
+.ptable tr.me td:first-child { font-weight: 700; }
+.ptable td a { color: inherit; display: block; }
+
+/* one tree: its categories in rows, each row after the ones it waits on, joined by lines */
+.pick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.pick a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 18px;
+          background: var(--panel); color: var(--ink); font-size: 14px; }
+.pick a.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+.pick a .n { font-size: 11px; color: var(--dim); }
+#graph { position: relative; padding: 6px 0 2px; }
+#lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#lines path { fill: none; stroke: var(--dim); stroke-width: 2; opacity: .45; }
+#lines path.done { stroke: var(--good); opacity: .9; }
+.layer { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px; margin-bottom: 34px; }
+.layer:last-of-type { margin-bottom: 10px; }
+.cat { width: 168px; text-align: left; color: var(--ink); background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 9px 11px;
+       display: flex; flex-direction: column; gap: 6px; }
+.cat b { font-size: 14px; line-height: 1.25; }
+.cat .n { font-size: 12px; color: var(--dim); }
+.cat.open { border-color: var(--accent); }
+.cat.complete { border-color: var(--good); }
+.cat.locked { opacity: .55; border-style: dashed; }
+.cat.sel { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); opacity: 1; }
+@media (max-width: 420px) { .cat { width: calc(50% - 9px); } .layer { gap: 10px; } }
+
+.skill { display: grid; grid-template-columns: 30px 1fr; gap: 2px 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.skill:last-child { border-bottom: 0; }
+.skill .st { grid-row: span 3; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 14px;
+             border: 2px solid var(--line); color: var(--dim); margin-top: 1px; }
+.skill.complete .st { background: var(--good); border-color: var(--good); color: #fff; }
+.skill.in-progress .st { border-color: var(--warn); color: var(--warn); }
+.skill.open .st { border-color: var(--accent); }
+.skill.locked > :not(.setst) { opacity: .6; }
+.skill h3 { margin: 0; font-size: 15px; }
+.skill h3 span { font-weight: 400; color: var(--dim); font-size: 13px; }
+.skill p { margin: 0; font-size: 14px; }
+.skill .meta { font-size: 12.5px; color: var(--dim); }
+.setst { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.setst button { padding: 5px 10px; font-size: 13px; }
+.setst button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* sign off: tick people, tick skills */
+.ticks { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 2px 10px; }
+.ticks label, .grp label { display: flex; align-items: flex-start; gap: 7px; padding: 5px 2px; font-size: 14px; }
+.ticks input, .grp input { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.grp { margin: 4px 0 10px; }
+.grp > label:first-child { font-weight: 600; }
+.grp .in { padding-left: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0 10px; }
+details.blk { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; }
+details.blk > summary { padding: 10px 12px; cursor: pointer; font-weight: 600; }
+details.blk > div { padding: 0 12px 10px; }
+.stick { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0; border-top: 1px solid var(--line); z-index: 2; }
+
+/* the editor */
+.ed .line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.ed input[type=text] { flex: 1 1 150px; }
+.ed input.icon { flex: 0 0 56px; text-align: center; }
+.ed textarea { min-height: 52px; }
+.ed .key { font: 11px ui-monospace, Consolas, monospace; color: var(--dim); }
+.ed .mv { padding: 4px 9px; }
+.ed .sk { border-top: 1px solid var(--line); padding: 8px 0; }
+.ed details.blk details.blk { background: var(--bg); }
+.reqs { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; align-items: center; }
+.reqs label { display: inline-flex; gap: 4px; align-items: center; }
+.pv ul { margin: 4px 0 8px; padding-left: 20px; }
+.ptable td:first-child { white-space: nowrap; }
+
+.flag.ask { background: color-mix(in srgb, var(--accent, #1f6feb) 14%, transparent); }
+.reqrow { padding: 6px 0; border-top: 1px solid var(--line, #e3e6eb); gap: 8px; align-items: center; }

@@ -1,0 +1,961 @@
+{
+ "format": "gearbox-skill-trees",
+ "version": 1,
+ "name": "Team 2429 skill trees",
+ "trees": [
+  {
+   "key": "safety",
+   "icon": "🦺",
+   "name": "Safety",
+   "subtitle": "Do this first: it opens every shop tree",
+   "requires": null,
+   "categories": [
+    {
+     "key": "shop",
+     "name": "Shop basics",
+     "requires": [],
+     "skills": [
+      {
+       "key": "saf-rules",
+       "name": "Shop rules",
+       "summary": "never alone, ask first, clean up",
+       "description": "Explain the shop rules: never work alone, ask a mentor before using a tool for the first time, and leave the bench clean.",
+       "requires": []
+      },
+      {
+       "key": "saf-ppe",
+       "name": "Eye, ear and hand protection",
+       "summary": "what to wear, and when",
+       "description": "Show the right protection for cutting, drilling and grinding. Explain why gloves, loose sleeves, long hair and jewelry stay away from spinning tools.",
+       "requires": [
+        "saf-rules"
+       ]
+      },
+      {
+       "key": "saf-hazard",
+       "name": "Spot and report a hazard",
+       "summary": "spills, damaged tools, frayed cords",
+       "description": "Walk the shop with a mentor, point out three possible hazards, and say who you would tell.",
+       "requires": [
+        "saf-ppe"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "emergency",
+     "name": "Emergencies",
+     "requires": [
+      "shop"
+     ],
+     "skills": [
+      {
+       "key": "saf-exits",
+       "name": "Exits, extinguisher, first aid",
+       "summary": "where they are",
+       "description": "Without help, walk to the nearest exit, the fire extinguisher and the first aid kit.",
+       "requires": []
+      },
+      {
+       "key": "saf-injury",
+       "name": "When someone is hurt",
+       "summary": "stop, tell an adult, do not hide it",
+       "description": "Explain what to do when you or a teammate is hurt, however small it looks: stop work and tell a mentor right away.",
+       "requires": [
+        "saf-exits"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "battery",
+     "name": "Batteries",
+     "requires": [
+      "shop"
+     ],
+     "skills": [
+      {
+       "key": "saf-batt-carry",
+       "name": "Carry and connect a battery",
+       "summary": "two hands, never by the wires",
+       "description": "Carry a robot battery correctly, and connect and disconnect it with the main breaker off.",
+       "requires": []
+      },
+      {
+       "key": "saf-batt-charge",
+       "name": "Charge a battery",
+       "summary": "right charger, right rate",
+       "description": "Put a battery on the charger and take a charged one off, and say how you know it is ready.",
+       "requires": [
+        "saf-batt-carry"
+       ]
+      },
+      {
+       "key": "saf-batt-damage",
+       "name": "A damaged battery",
+       "summary": "dropped, cracked, swollen, leaking",
+       "description": "List the signs of a damaged battery and what to do: do not charge it, tag it, and tell a mentor.",
+       "requires": [
+        "saf-batt-carry"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "robot",
+     "name": "Around the robot",
+     "requires": [
+      "shop",
+      "battery"
+     ],
+     "skills": [
+      {
+       "key": "saf-enable",
+       "name": "Enabling a robot",
+       "summary": "call it out, clear the area",
+       "description": "Before enabling: everyone clear, call out 'enabling', and one hand ready to disable. Show how to disable instantly.",
+       "requires": []
+      },
+      {
+       "key": "saf-stored",
+       "name": "Stored energy",
+       "summary": "springs, air, raised mechanisms",
+       "description": "Point out what on our robot can move by itself with the power off, and how each is made safe before hands go in.",
+       "requires": [
+        "saf-enable"
+       ]
+      },
+      {
+       "key": "saf-lift",
+       "name": "Lift and carry the robot",
+       "summary": "who lifts, where to hold, the cart",
+       "description": "Take part in a correct team lift onto the cart: bumpers on, mechanisms stowed, one person calling it.",
+       "requires": [
+        "saf-enable"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "build",
+   "icon": "🔧",
+   "name": "Build",
+   "subtitle": "Hand tools, machines and assembly",
+   "requires": "safety",
+   "categories": [
+    {
+     "key": "hand",
+     "name": "Hand tools and fasteners",
+     "requires": [],
+     "skills": [
+      {
+       "key": "bld-measure",
+       "name": "Measure",
+       "summary": "tape, calipers, square",
+       "description": "Measure a part with calipers to within 0.1 mm, and mark a cut line square to an edge.",
+       "requires": []
+      },
+      {
+       "key": "bld-fasteners",
+       "name": "Fasteners",
+       "summary": "sizes, drivers, thread locker",
+       "description": "Pick the right screw and driver for a job, say when a lock nut or thread locker is needed, and tighten without stripping.",
+       "requires": [
+        "bld-measure"
+       ]
+      },
+      {
+       "key": "bld-rivet",
+       "name": "Rivets",
+       "summary": "drill, set, drill out",
+       "description": "Set a row of rivets in two plates, then drill one out without enlarging the hole.",
+       "requires": [
+        "bld-fasteners"
+       ]
+      },
+      {
+       "key": "bld-deburr",
+       "name": "File and deburr",
+       "summary": "no sharp edges leave the bench",
+       "description": "Deburr a cut tube and a drilled hole so they are safe to handle.",
+       "requires": [
+        "bld-measure"
+       ]
+      },
+      {
+       "key": "bld-tap",
+       "name": "Tap a thread",
+       "summary": "drill size, straight, cutting fluid",
+       "description": "Choose the tap drill from a chart and tap a clean thread in aluminum.",
+       "requires": [
+        "bld-fasteners"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "power",
+     "name": "Power tools",
+     "requires": [
+      "hand"
+     ],
+     "skills": [
+      {
+       "key": "bld-drill",
+       "name": "Hand drill",
+       "summary": "center punch, clamp, speed",
+       "description": "Drill a hole where you marked it, in clamped material, with the right bit and speed.",
+       "requires": []
+      },
+      {
+       "key": "bld-drillpress",
+       "name": "Drill press",
+       "summary": "clamp or vise, never hold by hand",
+       "description": "Set the table and speed, clamp the part, and drill a hole on location.",
+       "requires": [
+        "bld-drill"
+       ]
+      },
+      {
+       "key": "bld-bandsaw",
+       "name": "Band saw",
+       "summary": "guard height, hands clear, push stick",
+       "description": "Set the blade guard, cut to a line in aluminum, and stop the saw correctly.",
+       "requires": []
+      },
+      {
+       "key": "bld-chopsaw",
+       "name": "Chop saw",
+       "summary": "clamp, let it reach speed",
+       "description": "Cut tube to length within 1 mm, with the stock clamped.",
+       "requires": []
+      },
+      {
+       "key": "bld-sander",
+       "name": "Sander and grinder",
+       "summary": "rest gap, no gloves",
+       "description": "Square the end of a part on the sander without overheating it.",
+       "requires": []
+      }
+     ]
+    },
+    {
+     "key": "machines",
+     "name": "Machines",
+     "requires": [
+      "power"
+     ],
+     "skills": [
+      {
+       "key": "bld-3dprint",
+       "name": "3D printer",
+       "summary": "slice, start, remove, material",
+       "description": "Slice a team part with our settings, start the print, and remove it when it is done.",
+       "requires": []
+      },
+      {
+       "key": "bld-cnc",
+       "name": "CNC router",
+       "summary": "fixture, zero, feeds, stay with it",
+       "description": "With a mentor, fixture a sheet, set the zero, run a prepared job, and stay at the machine until it ends.",
+       "requires": []
+      },
+      {
+       "key": "bld-mill",
+       "name": "Mill or lathe",
+       "summary": "set up, square, face, turn",
+       "description": "With a mentor, set up and make one simple part to a drawing.",
+       "requires": []
+      }
+     ]
+    },
+    {
+     "key": "assembly",
+     "name": "Mechanisms",
+     "requires": [
+      "hand"
+     ],
+     "skills": [
+      {
+       "key": "bld-bearings",
+       "name": "Shafts, bearings and spacers",
+       "summary": "press fits, retaining, no slop",
+       "description": "Assemble a shaft with bearings, spacers and retention so it spins freely with no end play.",
+       "requires": []
+      },
+      {
+       "key": "bld-chain",
+       "name": "Chain and belts",
+       "summary": "size, tension, alignment",
+       "description": "Size and join a chain, or fit a belt, and set the tension and alignment.",
+       "requires": [
+        "bld-bearings"
+       ]
+      },
+      {
+       "key": "bld-gearbox",
+       "name": "Assemble a gearbox",
+       "summary": "order, grease, check by hand",
+       "description": "Assemble a gearbox from its drawing, grease it, and check that it turns smoothly before a motor goes on.",
+       "requires": [
+        "bld-bearings"
+       ]
+      },
+      {
+       "key": "bld-swerve",
+       "name": "Service a swerve module",
+       "summary": "wheel, tread, bevel gears",
+       "description": "Take a swerve module off the robot, change the wheel or tread, and put it back.",
+       "requires": [
+        "bld-gearbox"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "design",
+   "icon": "📐",
+   "name": "Design",
+   "subtitle": "CAD, from a sketch to a part we can make",
+   "requires": "safety",
+   "categories": [
+    {
+     "key": "cad",
+     "name": "CAD basics",
+     "requires": [],
+     "skills": [
+      {
+       "key": "cad-setup",
+       "name": "Team CAD account",
+       "summary": "sign in, find the robot",
+       "description": "Sign in to the team's CAD and open this season's robot.",
+       "requires": []
+      },
+      {
+       "key": "cad-sketch",
+       "name": "Sketch",
+       "summary": "constraints and dimensions",
+       "description": "Draw a fully constrained sketch of a simple plate.",
+       "requires": [
+        "cad-setup"
+       ]
+      },
+      {
+       "key": "cad-part",
+       "name": "Part",
+       "summary": "extrude, holes, fillets",
+       "description": "Model a bracket from a hand drawing with dimensions.",
+       "requires": [
+        "cad-sketch"
+       ]
+      },
+      {
+       "key": "cad-assembly",
+       "name": "Assembly",
+       "summary": "mates, motion",
+       "description": "Mate three parts so the assembly moves the way the real one would.",
+       "requires": [
+        "cad-part"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "frc",
+     "name": "Designing for our robot",
+     "requires": [
+      "cad"
+     ],
+     "skills": [
+      {
+       "key": "cad-cots",
+       "name": "Use bought parts",
+       "summary": "vendor models, part numbers",
+       "description": "Put a motor, a gearbox and bearings from the parts library into an assembly, with the right part numbers.",
+       "requires": []
+      },
+      {
+       "key": "cad-dfm",
+       "name": "Design for our tools",
+       "summary": "what our shop can make",
+       "description": "Explain how a part of yours will be made in our shop, and change it where that is hard.",
+       "requires": []
+      },
+      {
+       "key": "cad-drawing",
+       "name": "Drawing",
+       "summary": "views, dimensions, material",
+       "description": "Make a drawing someone else can build the part from.",
+       "requires": [
+        "cad-dfm"
+       ]
+      },
+      {
+       "key": "cad-bom",
+       "name": "Parts list to wish list",
+       "summary": "check Gear2429 first",
+       "description": "Make the parts list of an assembly, look up what we already have in Gear2429, and put the rest on the wish list.",
+       "requires": [
+        "cad-cots"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "mech",
+     "name": "Mechanisms",
+     "requires": [
+      "frc"
+     ],
+     "skills": [
+      {
+       "key": "des-ratio",
+       "name": "Gear ratios",
+       "summary": "speed, torque, current",
+       "description": "Choose a ratio for a mechanism and explain the speed and load it gives.",
+       "requires": []
+      },
+      {
+       "key": "des-proto",
+       "name": "Prototype and test",
+       "summary": "build fast, measure, write it down",
+       "description": "Build a quick prototype, test it, and write down what you learned.",
+       "requires": [
+        "des-ratio"
+       ]
+      },
+      {
+       "key": "des-review",
+       "name": "Design review",
+       "summary": "present, take questions",
+       "description": "Present a design to the team and answer their questions.",
+       "requires": [
+        "des-proto"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "electrical",
+   "icon": "⚡",
+   "name": "Electrical",
+   "subtitle": "Wiring the robot and finding faults",
+   "requires": "safety",
+   "categories": [
+    {
+     "key": "wiring",
+     "name": "Wiring",
+     "requires": [],
+     "skills": [
+      {
+       "key": "ele-gauge",
+       "name": "Wire and breakers",
+       "summary": "which gauge for which breaker",
+       "description": "Pick the wire gauge for a 40 A motor circuit and for a sensor, and say why.",
+       "requires": []
+      },
+      {
+       "key": "ele-crimp",
+       "name": "Crimp",
+       "summary": "strip length, right die, tug test",
+       "description": "Crimp a connector that passes a tug test.",
+       "requires": [
+        "ele-gauge"
+       ]
+      },
+      {
+       "key": "ele-ferrule",
+       "name": "Ferrules and lever connectors",
+       "summary": "full insertion, no stray strands",
+       "description": "Terminate wires with ferrules and lever connectors so nothing pulls out.",
+       "requires": [
+        "ele-gauge"
+       ]
+      },
+      {
+       "key": "ele-solder",
+       "name": "Solder",
+       "summary": "tin, heat the joint, heat shrink",
+       "description": "Solder two wires and insulate the joint.",
+       "requires": [
+        "ele-gauge"
+       ]
+      },
+      {
+       "key": "ele-route",
+       "name": "Route and label",
+       "summary": "strain relief, away from moving parts",
+       "description": "Route a harness with strain relief and label both ends.",
+       "requires": [
+        "ele-crimp"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "control",
+     "name": "Control system",
+     "requires": [
+      "wiring"
+     ],
+     "skills": [
+      {
+       "key": "ele-parts",
+       "name": "Know the parts",
+       "summary": "controller, power hub, radio, breaker",
+       "description": "Name each control system part on our robot and say what it does.",
+       "requires": []
+      },
+      {
+       "key": "ele-can",
+       "name": "CAN wiring",
+       "summary": "one chain, terminated, which bus",
+       "description": "Wire a device into a CAN bus and show where the bus ends. Say which devices are on which bus on our robot.",
+       "requires": [
+        "ele-parts"
+       ]
+      },
+      {
+       "key": "ele-motor",
+       "name": "Wire a motor",
+       "summary": "controller, breaker slot, direction",
+       "description": "Wire a motor and its controller to the power hub, with the right breaker.",
+       "requires": [
+        "ele-parts"
+       ]
+      },
+      {
+       "key": "ele-sensor",
+       "name": "Wire a sensor",
+       "summary": "encoder, limit switch",
+       "description": "Wire a sensor and show its reading on the dashboard.",
+       "requires": [
+        "ele-parts"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "faults",
+     "name": "Finding faults",
+     "requires": [
+      "control"
+     ],
+     "skills": [
+      {
+       "key": "ele-meter",
+       "name": "Multimeter",
+       "summary": "voltage, continuity",
+       "description": "Find a broken connection with a multimeter.",
+       "requires": []
+      },
+      {
+       "key": "ele-leds",
+       "name": "Status lights",
+       "summary": "what the blink codes mean",
+       "description": "Read the status lights on a motor controller and the power hub, and say what they mean.",
+       "requires": []
+      },
+      {
+       "key": "ele-tools",
+       "name": "Device tools",
+       "summary": "IDs, firmware",
+       "description": "Use the vendors' tools to find a device, check its CAN ID and update its firmware.",
+       "requires": [
+        "ele-leds"
+       ]
+      },
+      {
+       "key": "ele-batt-test",
+       "name": "Test a battery",
+       "summary": "load test, write it down",
+       "description": "Test a battery and record the result for that battery.",
+       "requires": [
+        "ele-meter"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "programming",
+   "icon": "💻",
+   "name": "Programming",
+   "subtitle": "Robot code in Python",
+   "requires": "safety",
+   "categories": [
+    {
+     "key": "setup",
+     "name": "Getting set up",
+     "requires": [],
+     "skills": [
+      {
+       "key": "prg-env",
+       "name": "Python environment",
+       "summary": "the right one for the project",
+       "description": "Set up the Python environment for a robot project and show that it is the right one for that folder.",
+       "requires": []
+      },
+      {
+       "key": "prg-git",
+       "name": "Git",
+       "summary": "clone, branch, commit, pull request",
+       "description": "Make a branch, commit a small change with a clear message, and open a pull request.",
+       "requires": [
+        "prg-env"
+       ]
+      },
+      {
+       "key": "prg-sim",
+       "name": "Simulator",
+       "summary": "run it, drive in it",
+       "description": "Run a robot project in the simulator and drive it.",
+       "requires": [
+        "prg-env"
+       ]
+      },
+      {
+       "key": "prg-deploy",
+       "name": "Deploy",
+       "summary": "connect, deploy, read the console",
+       "description": "Deploy code to a robot and find an error message in the console.",
+       "requires": [
+        "prg-sim"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "code",
+     "name": "Robot code",
+     "requires": [
+      "setup"
+     ],
+     "skills": [
+      {
+       "key": "prg-structure",
+       "name": "How the code is laid out",
+       "summary": "robot, container, subsystems, commands",
+       "description": "Explain what robot.py, robotcontainer.py, a subsystem and a command each do.",
+       "requires": []
+      },
+      {
+       "key": "prg-subsystem",
+       "name": "Write a subsystem",
+       "summary": "one motor, one job",
+       "description": "Write a subsystem that runs one motor, with its CAN ID in constants.py.",
+       "requires": [
+        "prg-structure"
+       ]
+      },
+      {
+       "key": "prg-command",
+       "name": "Commands and buttons",
+       "summary": "bind a button",
+       "description": "Write a command and bind it to a controller button.",
+       "requires": [
+        "prg-subsystem"
+       ]
+      },
+      {
+       "key": "prg-test",
+       "name": "Tests",
+       "summary": "run them, read a failure",
+       "description": "Run the project's tests and fix or explain a failing one.",
+       "requires": [
+        "prg-structure"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "control",
+     "name": "Control and data",
+     "requires": [
+      "code"
+     ],
+     "skills": [
+      {
+       "key": "prg-pid",
+       "name": "PID",
+       "summary": "tune a position or a speed",
+       "description": "Tune a PID loop on a real mechanism or in the simulator, and explain what each term did.",
+       "requires": []
+      },
+      {
+       "key": "prg-ff",
+       "name": "Feedforward",
+       "summary": "kS, kV, from measurements",
+       "description": "Explain feedforward and find its values for a mechanism.",
+       "requires": [
+        "prg-pid"
+       ]
+      },
+      {
+       "key": "prg-dash",
+       "name": "Dashboard values",
+       "summary": "publish what is needed, not every loop",
+       "description": "Publish a value to the dashboard at a sensible rate and plot it.",
+       "requires": []
+      },
+      {
+       "key": "prg-logs",
+       "name": "Logs",
+       "summary": "find what happened in a match",
+       "description": "Open a match log, in AdvantageScope or Scope2429, and find when something happened.",
+       "requires": [
+        "prg-dash"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "auto",
+     "name": "Autonomous",
+     "requires": [
+      "control"
+     ],
+     "skills": [
+      {
+       "key": "prg-path",
+       "name": "Paths",
+       "summary": "draw, name, run",
+       "description": "Draw a path and run it in the simulator.",
+       "requires": []
+      },
+      {
+       "key": "prg-odometry",
+       "name": "Where the robot is",
+       "summary": "wheels, tags, headset",
+       "description": "Explain how the robot knows where it is on the field, and what happens when one source is wrong.",
+       "requires": []
+      },
+      {
+       "key": "prg-auto",
+       "name": "Build an autonomous",
+       "summary": "paths plus commands, tested",
+       "description": "Build an autonomous routine from paths and commands, and test it on the robot.",
+       "requires": [
+        "prg-path",
+        "prg-odometry"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "competition",
+   "icon": "🏆",
+   "name": "Competition",
+   "subtitle": "Pit, drive team and scouting",
+   "requires": "safety",
+   "categories": [
+    {
+     "key": "pit",
+     "name": "Pit crew",
+     "requires": [],
+     "skills": [
+      {
+       "key": "pit-check",
+       "name": "Pre-match check",
+       "summary": "the checklist, every match",
+       "description": "Run the pre-match checklist on the robot without skipping a line.",
+       "requires": []
+      },
+      {
+       "key": "pit-battery",
+       "name": "Battery swap",
+       "summary": "fresh battery, strapped, logged",
+       "description": "Swap the battery between matches: a charged one in, strapped, and the old one on the charger.",
+       "requires": [
+        "pit-check"
+       ]
+      },
+      {
+       "key": "pit-pack",
+       "name": "Pack and unpack",
+       "summary": "the pit list in Gear2429",
+       "description": "Pack the pit bins for an event from the list in Gear2429, and unpack them back to their shelves.",
+       "requires": []
+      },
+      {
+       "key": "pit-inspect",
+       "name": "Inspection",
+       "summary": "the rules our robot must meet",
+       "description": "Take the robot through inspection with a mentor and answer the inspector's questions.",
+       "requires": [
+        "pit-check"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "drive",
+     "name": "Drive team",
+     "requires": [],
+     "skills": [
+      {
+       "key": "drv-rules",
+       "name": "Game rules",
+       "summary": "fouls, zones, what scores",
+       "description": "Pass the team's game rules quiz.",
+       "requires": []
+      },
+      {
+       "key": "drv-practice",
+       "name": "Practice",
+       "summary": "logged hours at the controls",
+       "description": "Complete the practice the drive coach sets, and review a recording of your own driving.",
+       "requires": [
+        "drv-rules"
+       ]
+      },
+      {
+       "key": "drv-field",
+       "name": "At the field",
+       "summary": "queue, connect, talk to field staff",
+       "description": "Take the robot through a match as part of the drive team: queue on time, set up, connect, clear the field.",
+       "requires": [
+        "drv-rules"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "scouting",
+     "name": "Scouting",
+     "requires": [],
+     "skills": [
+      {
+       "key": "sct-match",
+       "name": "Match scouting",
+       "summary": "Scout2429 on your phone",
+       "description": "Scout three matches in Scout2429 that the scouting lead accepts as complete.",
+       "requires": []
+      },
+      {
+       "key": "sct-pit",
+       "name": "Pit scouting",
+       "summary": "polite, short, the right questions",
+       "description": "Interview another team in their pit and enter what you learned.",
+       "requires": []
+      },
+      {
+       "key": "sct-brief",
+       "name": "Read a match brief",
+       "summary": "who to worry about, and why",
+       "description": "Explain a match brief to the drive team before a match.",
+       "requires": [
+        "sct-match"
+       ]
+      },
+      {
+       "key": "sct-picks",
+       "name": "Pick list",
+       "summary": "what we need in a partner",
+       "description": "Take part in a pick list meeting and argue for a team using the data.",
+       "requires": [
+        "sct-brief"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "team",
+   "icon": "🤝",
+   "name": "Team",
+   "subtitle": "Outreach, sponsors and leading",
+   "requires": null,
+   "categories": [
+    {
+     "key": "outreach",
+     "name": "Outreach",
+     "requires": [],
+     "skills": [
+      {
+       "key": "out-event",
+       "name": "Help at an event",
+       "summary": "show up, set up, talk to visitors",
+       "description": "Help run an outreach event from set-up to clean-up.",
+       "requires": []
+      },
+      {
+       "key": "out-demo",
+       "name": "Explain the robot",
+       "summary": "to someone who has never seen one",
+       "description": "Explain what our robot does, and how, to a visitor in two minutes.",
+       "requires": [
+        "out-event"
+       ]
+      },
+      {
+       "key": "out-judges",
+       "name": "Talk to judges",
+       "summary": "your part, in your words",
+       "description": "Tell a judge, or a mentor playing one, what you built and what you learned.",
+       "requires": [
+        "out-demo"
+       ]
+      }
+     ]
+    },
+    {
+     "key": "business",
+     "name": "Sponsors and money",
+     "requires": [],
+     "skills": [
+      {
+       "key": "biz-thanks",
+       "name": "Thank a sponsor",
+       "summary": "a letter, a visit, an update",
+       "description": "Write a thank-you or an update to a sponsor that a mentor would send as it is.",
+       "requires": []
+      },
+      {
+       "key": "biz-budget",
+       "name": "The budget",
+       "summary": "what things cost, and who decides",
+       "description": "Explain where the team's money goes and how a part gets from the wish list to an order.",
+       "requires": []
+      }
+     ]
+    },
+    {
+     "key": "lead",
+     "name": "Leading",
+     "requires": [
+      "outreach"
+     ],
+     "skills": [
+      {
+       "key": "led-teach",
+       "name": "Teach a skill",
+       "summary": "to a newer member",
+       "description": "Teach a newer member a skill you have, well enough that a mentor signs it off for them.",
+       "requires": []
+      },
+      {
+       "key": "led-task",
+       "name": "Lead a task",
+       "summary": "plan it, split it, finish it",
+       "description": "Lead a small group through a task from plan to done.",
+       "requires": [
+        "led-teach"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

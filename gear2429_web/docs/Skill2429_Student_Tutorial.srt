@@ -1,0 +1,208 @@
+1
+00:00:00,500 --> 00:00:02,453
+Hi, team 2429!
+
+2
+00:00:02,453 --> 00:00:04,703
+This is Skill2429.
+
+3
+00:00:04,703 --> 00:00:11,333
+It shows every skill you can learn on our team, from shop safety to robot code, and which ones you already have.
+
+4
+00:00:11,333 --> 00:00:17,785
+In three minutes you will know how to read your trees, how to get a skill signed off, and what to learn next.
+
+5
+00:00:19,185 --> 00:00:25,925
+Open the team page, team.frc2429.org, and tap Skill2429.
+
+6
+00:00:25,925 --> 00:00:29,740
+You sign in with your club e-mail, the same way as for Gear.
+
+7
+00:00:29,740 --> 00:00:33,619
+The first time you open it, you are added to the team's list.
+
+8
+00:00:33,619 --> 00:00:41,694
+At the top are your skills: one card for each tree, like Safety, Build, Electrical and Programming, with how far along you are.
+
+9
+00:00:43,094 --> 00:00:44,685
+Tap a tree to open it.
+
+10
+00:00:44,685 --> 00:00:49,531
+Each box is a group of skills, and the lines show what comes first.
+
+11
+00:00:49,531 --> 00:00:55,534
+Here, Hand tools and fasteners is finished, so Power tools and Mechanisms are open.
+
+12
+00:00:55,534 --> 00:00:59,295
+Machines is still locked, until Power tools is done.
+
+13
+00:00:59,295 --> 00:01:01,321
+Tap a box to see its skills.
+
+14
+00:01:01,321 --> 00:01:05,371
+Every skill says exactly what you have to show a mentor.
+
+15
+00:01:05,371 --> 00:01:07,468
+A green check means complete.
+
+16
+00:01:07,468 --> 00:01:10,506
+Half a circle means you are working on it.
+
+17
+00:01:10,506 --> 00:01:14,195
+A blue circle means it is open, and ready to learn.
+
+18
+00:01:15,595 --> 00:01:17,315
+So there are four marks.
+
+19
+00:01:17,315 --> 00:01:19,680
+Complete: a mentor signed it off.
+
+20
+00:01:19,680 --> 00:01:21,830
+In progress: you have started.
+
+21
+00:01:21,830 --> 00:01:23,765
+Open: you can learn it now.
+
+22
+00:01:23,765 --> 00:01:26,560
+And locked: something else comes first.
+
+23
+00:01:26,560 --> 00:01:29,641
+Safety comes before everything in the shop.
+
+24
+00:01:29,641 --> 00:01:37,811
+Until your Safety tree is 100%, Build, Design, Electrical, Programming and Competition stay locked.
+
+25
+00:01:39,211 --> 00:01:40,663
+How do you get a skill?
+
+26
+00:01:40,663 --> 00:01:44,513
+Learn it, practice it, then show someone who can sign it off.
+
+27
+00:01:44,513 --> 00:01:48,300
+When you are ready, open the skill and tap Ask for sign-off.
+
+28
+00:01:48,300 --> 00:01:55,874
+The skill now says asked for sign-off, with the date, and the mentors and leaders who sign that tree can see it waiting.
+
+29
+00:01:55,874 --> 00:01:57,010
+Changed your mind?
+
+30
+00:01:57,010 --> 00:01:58,588
+Tap Take back my request.
+
+31
+00:01:59,988 --> 00:02:00,949
+Who signs off?
+
+32
+00:02:00,949 --> 00:02:01,703
+Mentors do.
+
+33
+00:02:01,703 --> 00:02:05,750
+And so do student leaders, for the tree a mentor gave them.
+
+34
+00:02:05,750 --> 00:02:11,443
+The build leader signs off Build, and the programming leader signs off Programming.
+
+35
+00:02:11,443 --> 00:02:13,226
+This is a leader's screen.
+
+36
+00:02:13,226 --> 00:02:15,764
+The overview says a skill is waiting.
+
+37
+00:02:15,764 --> 00:02:19,879
+Open it, and the request is at the top of the Sign off page.
+
+38
+00:02:19,879 --> 00:02:23,652
+When the student has shown you the skill, tap Complete.
+
+39
+00:02:23,652 --> 00:02:26,395
+It is saved with your name and the date.
+
+40
+00:02:26,395 --> 00:02:30,785
+If it is not right yet, tap Not yet, and the request is cleared.
+
+41
+00:02:30,785 --> 00:02:35,724
+Leaders never sign off their own skills: ask a mentor or another leader.
+
+42
+00:02:37,124 --> 00:02:39,657
+The overview also shows the whole team.
+
+43
+00:02:39,657 --> 00:02:43,425
+Looking for someone who knows the band saw, or robot code?
+
+44
+00:02:43,425 --> 00:02:47,387
+Find a teammate who has that skill, and ask them to show you.
+
+45
+00:02:47,387 --> 00:02:50,700
+And when you teach a newer member, that counts too.
+
+46
+00:02:50,700 --> 00:02:53,103
+Teaching is a skill in the Team tree.
+
+47
+00:02:54,503 --> 00:02:55,270
+That is it!
+
+48
+00:02:55,270 --> 00:02:57,013
+Three things to remember.
+
+49
+00:02:57,013 --> 00:03:00,637
+Safety first: finish that tree before anything else.
+
+50
+00:03:00,637 --> 00:03:05,935
+Show, don't tell: a mentor or a leader signs off what they have seen you do.
+
+51
+00:03:05,935 --> 00:03:08,932
+And pick what is open, and ask to learn it.
+
+52
+00:03:08,932 --> 00:03:13,462
+Now open Skill2429, and find your next skill!
+

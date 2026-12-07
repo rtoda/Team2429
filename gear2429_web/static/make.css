@@ -1,0 +1,36 @@
+/* Make2429 (static/make.html).  The colors, panels, buttons, tables and flags come from Gear2429's app.css; this adds the shop board. */
+body:not(.admin) .admin-only { display: none !important; }
+main { margin-bottom: 40px; }
+h1 button { font-size: 14px; font-weight: 500; }
+.mono { font-family: ui-monospace, Consolas, monospace; }
+.pid { font: 700 15px/1.2 ui-monospace, Consolas, monospace; white-space: nowrap; }
+.pid .rev { color: var(--accent); }
+
+/* the shop board: one column per status */
+.cols { display: grid; gap: 10px; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); align-items: start; }
+.col h2 { margin: 0 0 6px; font-size: 14px; display: flex; justify-content: space-between; }
+.job { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; cursor: pointer; }
+.job:hover { border-color: var(--accent); }
+.job .nm { margin: 2px 0; }
+.job .acts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.job .acts button { font-size: 12px; padding: 4px 8px; }
+.job.high { border-left: 5px solid var(--red); }
+.job.stale { outline: 2px dashed var(--warn); outline-offset: -2px; }
+.late { color: var(--red); font-weight: 600; }
+
+/* a job's history */
+.notes { list-style: none; padding: 0; margin: 0; }
+.notes li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.notes li:last-child { border-bottom: 0; }
+
+/* the intro video */
+video.tutorial { width: 100%; max-width: 960px; aspect-ratio: 16 / 9; border-radius: 10px; background: #000; display: block; }
+
+/* the name to give the part in Onshape */
+.copyname { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.copyname code { font-size: 16px; padding: 6px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+
+@media (max-width: 760px) {
+  .cols { grid-template-columns: 1fr; }
+}
+.form .wide { grid-column: 1 / -1; }

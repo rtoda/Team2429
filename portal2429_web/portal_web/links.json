@@ -1,0 +1,8 @@
+[
+  {"name": "Gear2429", "url": "https://gear.frc2429.org", "color": "#e0a800", "desc": "Parts, bins, wish list and pit checks"},
+  {"name": "Scope2429", "url": "https://scope.frc2429.org", "color": "#2f7de1", "desc": "Match replays, reports and videos"},
+  {"name": "Scout2429", "url": "https://scout.frc2429.org", "color": "#2fa86b", "desc": "Match and pit scouting"},
+  {"name": "Skill2429", "url": "https://gear.frc2429.org/skills", "color": "#8e5bd9", "desc": "Your skills, signed off by mentors"},
+  {"name": "Pit2429", "url": "https://gear.frc2429.org/pit", "color": "#d9772b", "desc": "Batteries, pit checklists and our next match"},
+  {"name": "Make2429", "url": "https://gear.frc2429.org/make", "color": "#5a6b7d", "desc": "Part numbers and the machining queue"}
+]

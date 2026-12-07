@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Gear2429 Mentor Guide</title><link rel="stylesheet" href="guide.css"><style>@page { size: Letter; margin: 0.42in 0.5in 0.42in; } body.one { font-size: 9.6pt; }</style></head>
+<body class="one">
+<h1>Gear<b>2429</b>: Mentor Guide</h1>
+<p class="sub">For the mentors who approve and place orders and keep the inventory honest.</p>
+
+<div class="split">
+  <img class="qr" src="img/qr_site.svg" alt="QR code for gear.frc2429.org">
+  <div>
+    <ol class="steps">
+      <li>Open <b>https://gear.frc2429.org</b> and add it to your home screen (iPhone: <b>Share &rarr; Add to Home Screen</b>).</li>
+      <li><b>More &rarr; Settings</b>: your name, and the <b>admin code</b> in the Code box (not the student code). It then says
+        <i>signed in as admin</i>.</li>
+      <li>Admin code: <span class="blank"></span> &nbsp;<span class="dim small">(given separately; never share it with students)</span>.
+        Student code: <span class="blank"></span> &nbsp;<span class="dim small">(give it to students in person or on Slack; never post it publicly)</span>.</li>
+    </ol>
+  </div>
+</div>
+
+<h2>Only the admin code can</h2>
+<table>
+  <tr><th style="width:30%">Area</th><th>What</th></tr>
+  <tr><td><b>Orders</b></td><td>Turn wishes into an <b>order</b>, approve it, mark it ordered (order no., shipping, tax), cancel or delete it.</td></tr>
+  <tr><td><b>Money</b></td><td>Set the season <b>budget</b> (Settings). Spent = ordered + shipped + received + receipts with no order; approved counts as committed.</td></tr>
+  <tr><td><b>Catalog &amp; bins</b></td><td>Categories (Settings), archive a part, merge or delete bins. <b>Pit</b> and <b>Robots</b> are yours only (anyone can print labels).</td></tr>
+  <tr><td><b>Receipts</b></td><td>Upload invoices and receipts, correct the items read off them, delete them.</td></tr>
+  <tr><td><b>Records</b></td><td><b>Export everything</b> (Settings): database, CSVs, every invoice, the app's code, and README.md / CLAUDE.md
+      explaining every file and table for whoever rebuilds it. Import a spreadsheet; how often bins are checked.</td></tr>
+</table>
+
+<h2>Weekly routine (15 minutes)</h2>
+<ol class="steps">
+  <li><b>Home page</b>: read <b>Order now</b> (lead time is running out) and <b>Running low</b>.</li>
+  <li><b>Wish list</b>: tick the wishes you'll buy from one vendor &rarr; <b>Make these one order</b>. Drop what's no longer needed.</li>
+  <li>On the order: <b>Mark approved</b>, buy it, <b>Mark ordered</b>, <b>attach the invoice</b>. A store run with no order:
+    <b>Wish list &rarr; Past orders &amp; invoices &rarr; Add receipts or invoices</b> (top of the page; several files at once).</li>
+  <li>When boxes arrive, a student presses <b>It arrived&hellip;</b> and puts each line in a bin: stock goes up, the wish list shows it's in.</li>
+  <li><b>Check</b> page: hand out a few due bins to students. Corrections there are logged with who checked.</li>
+</ol>
+
+<h2>Setting up the shop</h2>
+<p>Categories follow WCP's store (major › group › type); the catalog holds ~1,230 WCP, REV, AndyMark and ThriftyBot belts, pulleys, sprockets, chain and gears. Make one bin
+per type (<b>Bins &rarr; New bin</b>, e.g. <i>HTD Pulleys</i>); students scan it and type each part number and quantity into <b>Add parts to this bin</b>.
+<b>Bins &rarr; Full inventory list</b> prints or downloads everything. Other majors start empty: add types in Settings.</p>
+
+<h2 style="break-before: page">Receipts and invoices: read for you</h2>
+<ol class="steps">
+  <li><b>Upload:</b> <b>Wish list &rarr; Past orders &amp; invoices &rarr; Add receipts or invoices</b> (top of the page), or <b>Attach one</b> on an order.
+    PDFs or phone photos, several at once. Leave vendor, date and amount <b>blank</b>: they are read from each file.</li>
+  <li><b>It reads itself:</b> in the background (PDF text in a second; a photo takes about 5 seconds). Each document then shows how many items
+    were found, or <i>reading&hellip;</i>, <b>check the items</b>, <i>no items found</i> or <i>could not read</i>.</li>
+  <li><b>Look it up:</b> <b>Wish list &rarr; Purchased items</b> lists every item bought: date, vendor, part number, what, quantity, price each,
+    total and who bought it. Search it (<code>WCP-0625</code>, <code>pulley</code>, <code>McMaster</code>, <code>2026-03</code>) or download it with <b>Spreadsheet</b>.</li>
+  <li><b>Fix what's wrong:</b> click a document. <b>check the items</b> means its items don't add up to its subtotal. Correct a line, add or remove
+    lines, change who bought it, <b>Save</b>. Your corrections are never overwritten; <b>Read it again</b> starts over.</li>
+</ol>
+<div class="box warn"><h3>Privacy</h3><p style="margin:0">Phone numbers and street addresses (with city / state / ZIP) are <b>blacked out</b> in every stored
+  file as it is read; names are kept. Photos lose their GPS location too. The original is <b>not kept</b>, so keep your own copy if you need it.</p></div>
+
+<h2>Records: Export everything</h2>
+<p><b>Settings &rarr; Export everything</b> downloads one zip: <code>gear.db</code> (the whole database, the easiest restore), the same data as JSON,
+spreadsheets (inventory, catalog, orders, wish list, purchased items), every invoice and receipt, the app's code (no codes or passwords), and
+<b>README.md</b> / <b>CLAUDE.md</b>, which explain every file, table and column for whoever rebuilds the app. Keep one each month and before
+every season.</p>
+
+<h2>Events, labels, codes, backups</h2>
+<ul>
+  <li><b>Events</b>: mark travelling bins <i>goes to events</i> + their crate, and tools <i>bring to events</i>. <b>Pit &rarr; Start packing</b> lists it all;
+    students scan in, you <b>Leave</b>; at home <b>Unpack</b>, they scan back, then <b>Close</b>.</li>
+  <li><b>Labels &rarr; Out of date &rarr; Label maker pictures</b> (PT-D600, 24 mm tape: open in P-touch Editor, print) or <b>Print</b> (paper).
+    Renaming a bin never breaks its label.</li>
+  <li><b>Codes</b>: <code>TEAM_CODE</code>, <code>ADMIN_CODE</code> in <code>.env</code> in <code>/path/to/scope/code/gear2429_web</code>; after a change run
+    <code>sudo docker compose up -d</code> there. Change the student code each season.</li>
+  <li><b>Backups</b>: snapshot the <code>/path/to/scope/gear</code> dataset, and keep a <b>Settings &rarr; Export everything</b> zip.
+    After an update, open pages show <i>Gear2429 was updated &rarr; Reload</i>.</li>
+</ul>
+<p class="foot">Gear2429 · https://gear.frc2429.org · Details: README.md in the gear2429_web folder on the server. Team 2429.</p>
+</body></html>

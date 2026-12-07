@@ -1,0 +1,8 @@
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+gear2429_web/.env
+gear2429_web/data
+gear2429_web/docs/catalog_src/vendors
+gear2429_web/docs/video_src/build
+gear2429_web/docs/video_src/voices

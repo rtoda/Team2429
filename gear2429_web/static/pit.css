@@ -1,0 +1,70 @@
+/* Pit2429 (static/pit.html).  The colors, panels, buttons, tiles and labels come from Gear2429's app.css; this adds the pit's parts. */
+body:not(.admin) .admin-only { display: none !important; }
+main { margin-bottom: 40px; }
+h1 button { font-size: 14px; font-weight: 500; }
+.mono { font-family: ui-monospace, Consolas, monospace; }
+
+/* overview tiles: one figure each, opening its page */
+.ptiles { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin-bottom: 14px; }
+.ptile { display: flex; flex-direction: column; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+         padding: 12px 14px; color: var(--ink); min-height: 96px; }
+.ptile:hover { border-color: var(--accent); }
+.ptile .k { font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: .04em; }
+.ptile .v { font-size: 26px; font-weight: 700; line-height: 1.15; }
+.ptile .s { font-size: 13px; color: var(--dim); }
+.ptile.red { border-left: 6px solid #e5484d; } .ptile.blue { border-left: 6px solid #3e7bfa; }
+
+/* batteries: one column per state */
+.bcols { display: grid; gap: 10px; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; }
+.bcol h2 { margin: 0 0 6px; font-size: 14px; display: flex; justify-content: space-between; }
+.bcard { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; }
+.bcard .id { font: 800 20px/1.1 ui-monospace, Consolas, monospace; color: var(--ink); }
+.bcard .t { font-size: 14px; font-variant-numeric: tabular-nums; }
+.bcard .note { font-size: 12.5px; color: var(--warn); margin-top: 2px; }
+.bcard .acts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.bcard .acts button { font-size: 12px; padding: 4px 7px; }
+.st-robot { border-left: 5px solid var(--accent); } .st-next { border-left: 5px solid var(--good); }
+.st-charged { border-left: 5px solid #5bb36a; } .st-charging { border-left: 5px solid var(--warn); } .st-used { border-left: 5px solid var(--dim); }
+.paused { color: var(--warn); font-weight: 600; }
+.bigstates { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); margin: 10px 0; }
+.bigstates button { padding: 16px 8px; font-size: 16px; font-weight: 600; }
+.bigstates button.on { outline: 3px solid var(--accent); }
+
+/* checklists */
+.clist h2 { margin-top: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.clist .citem { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
+.clist .citem input[type=checkbox] { width: 22px; height: 22px; margin: 1px 0 0; flex: none; }
+.clist .citem.done .ct { color: var(--dim); text-decoration: line-through; }
+.clist .ct { flex: 1; min-width: 0; }
+.clist .by { font-size: 12px; color: var(--dim); }
+.clist .issue { font-size: 13px; background: var(--bad-bg); border-radius: 6px; padding: 5px 8px; margin-top: 5px; display: flex; gap: 8px; align-items: center; }
+.clist .issue.res { background: var(--good-bg); text-decoration: line-through; color: var(--dim); }
+.clist .issue .grow { flex: 1; }
+.clist button.mini, .reqrow button.mini { font-size: 12px; padding: 3px 7px; }
+.progress { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.progress > i { display: block; height: 100%; background: var(--good); }
+
+/* the monitor: a big screen in the pit */
+body.mon main { max-width: none; padding: 12px 18px; }
+.mgrid { display: grid; gap: 14px; grid-template-columns: 2fr 1fr; }
+.mgrid .panel { margin: 0; }
+.nextbox { border-radius: 12px; padding: 14px 18px; border: 3px solid var(--line); }
+.nextbox.red { background: color-mix(in srgb, #e5484d 16%, var(--panel)); border-color: #e5484d; }
+.nextbox.blue { background: color-mix(in srgb, #3e7bfa 16%, var(--panel)); border-color: #3e7bfa; }
+.nextbox .lbl { font-size: 34px; font-weight: 800; }
+.nextbox .sub { font-size: 17px; color: var(--dim); }
+.alli { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.alli > div { border-radius: 8px; padding: 6px 10px; font: 700 22px/1.4 ui-monospace, Consolas, monospace; display: flex; gap: 14px; flex-wrap: wrap; }
+.alli .b { background: color-mix(in srgb, #3e7bfa 22%, var(--panel)); } .alli .r { background: color-mix(in srgb, #e5484d 22%, var(--panel)); }
+.alli .us { text-decoration: underline; text-underline-offset: 4px; }
+.statusbox { border-radius: 12px; padding: 14px 18px; text-align: center; background: var(--panel); border: 3px solid var(--line); }
+.statusbox .big { font-size: 46px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.statusbox.soon { border-color: var(--warn); background: var(--warn-bg); } .statusbox.now { border-color: var(--red); background: var(--bad-bg); }
+.statusbox.ok { border-color: var(--good); background: var(--good-bg); }
+table.mt td, table.mt th { padding: 4px 8px; font-size: 15px; }
+table.mt tr.next td { font-weight: 700; background: var(--warn-bg); }
+.wlt { font-weight: 800; } .wlt.W { color: var(--good); } .wlt.L { color: var(--red); }
+.mbat { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mbat .bcard .id { font-size: 30px; }
+@media (max-width: 900px) { .bcols { grid-template-columns: 1fr 1fr; } .mgrid { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .bcols { grid-template-columns: 1fr; } .nextbox .lbl { font-size: 26px; } .statusbox .big { font-size: 34px; } }

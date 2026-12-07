@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Skill2429 Mentor Guide</title><link rel="stylesheet" href="guide.css"><style>@page { size: Letter; margin: 0.38in 0.5in 0.38in; } body.one { font-size: 7.9pt; } body.one h2 { margin-top: 5pt; margin-bottom: 2pt; } body.one table { font-size: 7.9pt; } body.one li { margin: 0; }</style></head>
+<body class="one">
+<h1>Skill<b>2429</b>: Mentor and Admin Guide</h1>
+<p class="sub">Signing skills off, keeping the trees ours, and who can do what. <b>https://gear.frc2429.org/skills</b></p>
+
+<div class="box key">
+  <h3>The idea</h3>
+  <p style="margin:0">A student's skills are trees: <b>tree &rsaquo; category (a box) &rsaquo; skill</b>. A skill opens when the ones before it are complete.
+  Students see everything, and <b>ask</b> for a sign-off; <b>mentors sign off</b>, and so do <b>student leaders</b> for the trees a mentor gives them. A sign-off means: <i>I saw this student do it safely, without help.</i></p>
+</div>
+
+<h2>Signing off</h2>
+<table>
+  <tr><th style="width:27%">When&hellip;</th><th>Do this</th></tr>
+  <tr><td><b>one student</b> shows you a skill</td><td><b>Trees</b> &rarr; choose the student and the tree &rarr; tap the box &rarr; on the skill tap <b>Complete</b>
+      (or <b>In progress</b> if they should show it again). Your name and the date are saved with it. <b>Not started</b> takes it back.</td></tr>
+  <tr><td>a <b>group</b> finished a training</td><td><b>Sign off</b> &rarr; tick the students &rarr; tick the skills (a box's own tick takes all of its skills) &rarr; choose
+      the status &rarr; <b>Sign off</b>. It shows how many marks changed.</td></tr>
+  <tr><td>a student <b>already knows</b> later skills</td><td>Sign them off directly. Locks only guide students; they never stop a mentor.</td></tr>
+  <tr><td>a student <b>asks</b> for a sign-off</td><td><b>Sign off (n)</b> in the menu, or the banner on the Overview. <b>Asked for sign-off</b> is at the top: <b>Complete</b> signs it off,
+      <b>Not yet</b> clears the request. Any mark on that skill also clears it. A student sees only their own requests.</td></tr>
+  <tr><td>you want <b>the record</b></td><td><b>Overview &rarr; Download everyone's progress (CSV)</b>: one row per skill, one column per student.</td></tr>
+</table>
+
+<h2>Student leaders who sign off</h2>
+<ul>
+  <li><b>Team Roster &rarr; Edit</b> the student &rarr; <b>On the roster as: Student leader</b> &rarr; tick the trees under <b>Can sign off in Skill2429</b>
+    (the mechanical leader: <b>Build</b>; the programming leader: <b>Programming</b>) &rarr; Save. The roster shows <i>signs off Build</i> next to their role.</li>
+  <li>A leader gets <b>Sign off</b>, the requests for their trees, and <b>Complete</b> buttons on those trees only. <b>Never their own skills</b>, and they
+    cannot edit trees, people or the roster. Changing them back to student, or unticking a tree, ends it at once.</li>
+</ul>
+
+<h2>People</h2>
+<ul>
+  <li><b>Students add themselves</b> (a club e-mail is enough); to set one up first: <b>Overview &rarr; People &rarr; Add a student</b>. <b>Rename</b> fixes a name;
+    <b>Hide</b> takes a graduate off the lists and keeps their record. <b>Mentors are not students:</b> nobody signs skills off for them.</li>
+</ul>
+
+<h2>The trees are ours to change</h2>
+<ul>
+  <li>The team started on a starter set (7 trees, 85 skills) that guesses at our tools: <b>go through it once with the other mentors</b>.
+    <b>Edit trees</b>: rename, add, delete and reorder trees, boxes and skills; set what each <b>opens after</b>; write each description as <i>what the student must show</i>.</li>
+  <li>Nothing changes until <b>Save changes</b>, which first lists what would be added, renamed and deleted, and <b>whose sign-offs would be lost</b>.
+    <b>Renaming or moving a skill keeps sign-offs; deleting a skill deletes them</b> (and its requests). Two mentors editing at once: the second to save is told to reload.</li>
+  <li><b>Save to a file</b> before a big change: it is the backup; <b>Load a file</b> puts it back (or loads another team's set); <b>Starter trees</b> loads the original.</li>
+</ul>
+
+<h2>Admin: who can do what</h2>
+<table>
+  <tr><th style="width:27%">Who</th><th>Can</th><th style="width:36%">Set by</th></tr>
+  <tr><td>Anyone signed in (club e-mail)</td><td>See the trees and everyone's progress</td><td>Cloudflare Access, the same as Gear2429</td></tr>
+  <tr><td>Gear2429 admins</td><td>Sign off, edit trees, manage people</td><td><code>ADMIN_EMAILS</code> in Gear's <code>.env</code></td></tr>
+  <tr><td>Student leaders</td><td>Sign off the trees a mentor gave them (not their own skills)</td><td>Team Roster &rarr; Edit (a mentor)</td></tr>
+  <tr><td>Skill mentors</td><td>The same, without being a Gear admin (no ordering, no budget)</td><td><code>SKILL_MENTOR_EMAILS</code> in Gear's <code>.env</code></td></tr>
+</table>
+<ul>
+  <li>After changing <code>.env</code>: <code>sudo docker compose up -d</code> in gear2429_web. A mentor without a club e-mail must also be on the Cloudflare policy <i>members and parents</i>.
+    <b>Data:</b> <code>skills.db</code> next to <code>gear.db</code>; back the folder up as one. Every sign-off and take-back is also logged.</li>
+</ul>
+<p class="foot">Skill2429 runs inside Gear2429 (gear_web/skills.py). The tree file format is Gearbox's "gearbox-skill-trees", so tree files can be exchanged with teams that use it. FRC Team 2429.</p>
+</body></html>

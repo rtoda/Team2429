@@ -1,0 +1,28 @@
+# Copy .env.example to .env, fill it in, then   docker compose up -d --build
+#
+#   gear    the website (with Skill2429 and Pit2429).  The team's Cloudflare Tunnel (tunnel2429/) sends gear.frc2429.org to it as
+#           http://gear:8020, and the other apps read the team's names from it at that address (ROSTER_URL).
+services:
+  gear:
+    build:
+      context: ..
+      dockerfile: gear2429_web/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ${DATA_PATH:-./data}:/data
+    networks: [default, team2429]
+    # the server itself only; GEAR_BIND=0.0.0.0 in .env opens it to the network
+    ports:
+      - "${GEAR_BIND:-127.0.0.1}:${GEAR_PORT:-8020}:8020"
+    deploy:
+      resources:
+        limits:
+          # the website alone needs little; reading photos of receipts (OCR) needs about 1 GB for a few seconds each
+          cpus: "2"
+          memory: 1536m
+
+networks:
+  team2429:                # the private network the team's Cloudflare Tunnel (tunnel2429/) reaches every site on
+    name: team2429
+    external: true         # made once per server:  sudo docker network create team2429

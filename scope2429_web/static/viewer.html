@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scope2429 replay</title>
+  <link rel="icon" type="image/png" href="/static/blockhead-64.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Scope2429">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="bar brand">
+    <a class="brandlink" href="/" aria-label="FRC 2429 Blockheads Scope2429, all matches">
+      <img class="logo" src="/static/blockhead-96.png" width="48" height="48" alt="">
+      <span class="brandtext"><span class="flash">FRC 2429 Blockheads</span><span class="sub">Scope2429 &middot; match replay</span></span>
+    </a>
+    <a class="portal" href="https://team.frc2429.org" title="Team2429, the main portal: all the team sites">&larr; Team2429</a>
+    <a id="back" href="/">&larr; All matches</a><h1 id="title">Replay</h1>
+    <span id="authbox"></span>
+  </header>
+  <main class="wide">
+    <a class="mp4banner" id="mp4banner" href="#" hidden></a>
+    <div class="layout">
+      <div>
+        <div class="card">
+          <div class="tabs">
+            <button class="on" data-pane="replay">Replay</button>
+            <button class="secondary" data-pane="report">Match report</button>
+            <button class="secondary" data-pane="video" id="mp4tab">MP4 video</button>
+          </div>
+          <div class="pane on" id="pane-replay">
+            <div class="sbs" id="sbs">
+              <img id="stage" alt="Dashboard replay">
+              <div id="ytbox" hidden>
+                <iframe id="yt" title="Match video" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                <video id="clipvid" controls playsinline preload="auto" hidden></video>
+              </div>
+            </div>
+            <div class="controls">
+              <button id="play">&#9654; Play</button>
+              <input id="slider" type="range" min="0" max="1" step="0.1" value="0">
+              <span id="clock" class="dim">0.0 s</span>
+              <select id="rate"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select>
+              <select id="quality"><option value="960">Fast</option><option value="1280" selected>Normal</option><option value="1920">Sharp</option></select>
+            </div>
+            <div class="nudge" id="steps"></div>
+          </div>
+          <div class="pane" id="pane-report"><iframe class="report" id="reportframe" title="Match report"></iframe></div>
+          <div class="pane" id="pane-video">
+            <div id="videobox" class="dim">No MP4 yet. Use <b>Render MP4</b> on the right.</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card steps">
+          <h2>Sync the video and render</h2>
+          <div class="msg warn" id="lockedmsg" hidden>This is an important match. Its video, sync and MP4 can only be changed by an admin; you can still watch the replay, the report and the MP4.</div>
+          <section class="step">
+            <h3><span class="num">1</span> Find the match video</h3>
+            <div class="row"><button id="tba" class="secondary">Find on The Blue Alliance</button><button id="odds" class="secondary" title="Ask match13.com for the odds and the teams again">Refresh odds</button></div>
+            <div class="row"><span class="msg" id="tbamsg"></span><span class="msg" id="oddsmsg"></span></div>
+            <select id="tbavideos" hidden></select>
+            <label for="yturl">YouTube link</label>
+            <input id="yturl" type="url" placeholder="https://www.youtube.com/watch?v=...">
+            <div class="row"><button id="loadsource" class="secondary" title="Download the video to the server and play that copy here (no YouTube title over the match clock)" hidden>Play the server's copy</button></div>
+            <div class="dim">Save the link (Details, below) if you type it by hand. The odds are shown under the steps.</div>
+          </section>
+          <section class="step" id="syncbar">
+            <h3><span class="num">2</span> Auto-sync</h3>
+            <div class="row"><button id="autosync" title="Downloads the video and finds where autonomous starts from the field sounds and the match clock on screen">Auto-sync (match clock + sound)</button></div>
+            <div class="msg" id="autosyncmsg"></div>
+          </section>
+          <section class="step">
+            <h3><span class="num">3</span> Adjust by hand</h3>
+            <div class="row">
+              <label for="ytoffset" class="inline">video time (s) at which autonomous starts</label>
+              <input id="ytoffset" type="number" step="0.01" value="0">
+            </div>
+            <div class="row"><button id="syncnow" class="secondary" title="Pause the replay at a clear moment, move the video to the same moment, then press this">Set from the video's current position</button><span class="msg" id="syncmsg"></span></div>
+            <div class="nudge" id="nudges"></div>
+            <div class="dim" id="syncinfo"></div>
+            <div class="dim">Pause the replay at a clear moment (the start of autonomous is easiest), move the video to that same moment, then press <b>Set from the video's current position</b>. The buttons move both pictures, and the offset saves by itself.</div>
+          </section>
+          <section class="step">
+            <h3><span class="num">4</span> Render the MP4</h3>
+            <label class="check"><input id="withvideo" type="checkbox"> Include the match video (with the offset above)</label>
+            <div class="dim">Render MP4 replaces the previous MP4 when the new one is finished.</div>
+            <div class="row"><button id="render">Render MP4</button><button id="cancel" class="secondary" hidden>Cancel</button></div>
+            <progress id="prog" max="1" value="0" hidden></progress>
+            <div class="msg dim" id="rendermsg"></div>
+          </section>
+        </div>
+        <div class="card">
+          <h2>Match odds</h2>
+          <div id="oddsbox" class="dim"></div>
+        </div>
+        <div class="card">
+          <h2>Data files</h2>
+          <div id="filesinfo" class="dim"></div>
+          <label for="addfiles">Add the CTRE .hoot or the robot's console .log</label>
+          <input id="addfiles" type="file" accept=".hoot,.log" multiple>
+          <div class="row"><button id="addbtn" class="secondary">Add files</button><button id="reprocess" class="secondary">Rebuild report</button><span class="msg" id="filesmsg"></span></div>
+        </div>
+        <div class="card">
+          <h2>Details</h2>
+          <label for="titlein">Title</label>
+          <input id="titlein" type="text">
+          <label><input id="redleft" type="checkbox"> Red alliance on the left (match the video)</label>
+          <label for="batteryin">Battery in the robot</label>
+          <input id="batteryin" type="text" list="batterylist" maxlength="24" placeholder="not recorded (e.g. 2026-C)" autocomplete="off">
+          <datalist id="batterylist"></datalist>
+          <div class="dim">Pick it for every match so batteries can be compared (<a href="/batteries" target="_blank" rel="noopener">battery report</a>). Leave it empty if nobody wrote it down. Saving rebuilds the report; re-render the MP4 to show it there.</div>
+          <div class="row"><button id="save">Save</button><span class="msg" id="savemsg"></span></div>
+        </div>
+        <div class="card" id="admincard" hidden>
+          <h2>Admin: delete bad data</h2>
+          <div class="dim">The log and its other results stay unless you delete them too.</div>
+          <div class="row">
+            <button id="delmp4" class="secondary danger">Delete MP4</button>
+            <button id="delreport" class="secondary danger">Delete report</button>
+            <button id="delhoot" class="secondary danger">Delete hoot</button>
+            <button id="delconsole" class="secondary danger">Delete console</button>
+          </div>
+          <div class="row">
+            <select id="tiersel"><option value="important">Important (only admins can change or delete)</option><option value="practice">Practice (anyone can change or delete)</option></select>
+            <span class="msg" id="tiermsg"></span>
+          </div>
+          <div class="row">
+            <label class="btn" for="clipfile">Upload match clip (.mp4)</label>
+            <input id="clipfile" type="file" accept="video/mp4" hidden>
+            <button id="delclip" class="secondary danger" hidden>Delete clip</button>
+            <span class="msg" id="clipmsg"></span>
+          </div>
+          <div class="dim">The clip is the match video Scope2429 cut from the day stream, for a match with no video of its own. The renderer uses it instead of YouTube, with the offset set on this page (the video time at which autonomous starts), or run Auto-sync.</div>
+          <div class="row"><button id="del" class="danger">Delete this match</button></div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="/static/auth.js"></script>
+  <script src="/static/odds.js"></script>
+  <script src="/static/viewer.js"></script>
+</body>
+</html>

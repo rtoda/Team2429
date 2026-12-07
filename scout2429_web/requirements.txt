@@ -1,0 +1,5 @@
+# The site needs only FastAPI + uvicorn; the data sources use the standard library.  Same versions as scope2429_web (2026-10-26).
+fastapi==0.162.0
+uvicorn==0.54.0
+# checks Cloudflare Access's signed sign-in token (same version as scope2429_web)
+PyJWT[crypto]==2.15.1

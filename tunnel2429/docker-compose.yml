@@ -1,0 +1,23 @@
+# The team's one Cloudflare Tunnel: it dials OUT to Cloudflare (the router needs no open ports) and hands each site's requests to that
+# site's container on the shared Docker network "team2429".  No app owns it, so rebuilding an app never drops the other sites.
+#
+# Once per server:  sudo docker network create team2429
+# Then:             cp .env.example .env   (put the tunnel's token in it)   and   sudo docker compose up -d
+#
+# In the Cloudflare dashboard (Zero Trust > Networks > Tunnels > the tunnel > Public hostnames), each hostname points at a container:
+#   team.frc2429.org  -> http://portal:8030        gear.frc2429.org   -> http://gear:8020
+#   scout.frc2429.org -> http://scout:8010         scope.frc2429.org  -> http://scope:8000
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    networks:
+      - team2429
+
+networks:
+  team2429:
+    name: team2429
+    external: true

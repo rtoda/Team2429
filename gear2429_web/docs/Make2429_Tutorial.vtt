@@ -1,0 +1,110 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.493
+Hi, team 2429!
+
+00:00:02.493 --> 00:00:07.565
+This is Make2429: the parts we cut, print and machine ourselves.
+
+00:00:07.565 --> 00:00:15.293
+In two minutes you will know how a part gets its number, how to ask the shop to make it, and how the shop keeps everyone posted.
+
+00:00:16.693 --> 00:00:19.909
+Every part we make has a number like this one.
+
+00:00:19.909 --> 00:00:21.797
+27 is the season.
+
+00:00:21.797 --> 00:00:24.244
+INT is the subsystem, the intake.
+
+00:00:24.244 --> 00:00:26.062
+014 is the part.
+
+00:00:26.062 --> 00:00:32.703
+And B is the revision: A the first time it is made, then B, C, and so on, each time it changes.
+
+00:00:32.703 --> 00:00:39.135
+The material goes in brackets, so Onshape's search finds every part cut from the same plate.
+
+00:00:40.535 --> 00:00:42.001
+Ready to make a part?
+
+00:00:42.001 --> 00:00:44.025
+Open Parts, and tap New part.
+
+00:00:44.025 --> 00:00:48.562
+Pick the subsystem, say what it is, the process and the material.
+
+00:00:48.562 --> 00:00:50.028
+Tap Give it a number.
+
+00:00:50.028 --> 00:00:55.542
+The page hands out the next free number, so two people never take the same one.
+
+00:00:55.542 --> 00:00:58.055
+Copy the name it shows into Onshape.
+
+00:00:59.455 --> 00:01:05.215
+On the part's page, add the DXF under Files, and a drawing or a STEP file if it helps.
+
+00:01:05.215 --> 00:01:08.161
+Each file is marked with the part's revision.
+
+00:01:08.161 --> 00:01:10.649
+Then paste the Onshape link, and save.
+
+00:01:12.049 --> 00:01:13.191
+Now ask the shop.
+
+00:01:13.191 --> 00:01:17.692
+Say how many, when you need them, and add a note for the machinist.
+
+00:01:17.692 --> 00:01:20.782
+Tap Ask the shop, and it is on the shop board.
+
+00:01:22.182 --> 00:01:24.390
+This is the machinist's screen.
+
+00:01:24.390 --> 00:01:29.021
+The board shows what is requested, being made and being finished.
+
+00:01:29.021 --> 00:01:31.586
+Tap I'll make it, then Start making.
+
+00:01:31.586 --> 00:01:35.790
+Open the request to download the DXF, and post an update.
+
+00:01:35.790 --> 00:01:38.568
+Everyone sees it, so nobody has to ask.
+
+00:01:39.968 --> 00:01:42.587
+Changed a part that was already made?
+
+00:01:42.587 --> 00:01:45.348
+Tap New revision, and say what changed.
+
+00:01:45.348 --> 00:01:46.835
+It moves from A to B.
+
+00:01:46.835 --> 00:01:49.950
+Rename it in Onshape, and add the new DXF.
+
+00:01:49.950 --> 00:01:54.764
+Requests for the old letter are flagged, so nobody cuts the old one.
+
+00:01:56.164 --> 00:01:57.859
+Three things to remember.
+
+00:01:57.859 --> 00:02:01.183
+Get the number from Make2429.
+
+00:02:01.183 --> 00:02:04.778
+A part still being designed is WIP, with no number.
+
+00:02:04.778 --> 00:02:08.237
+And write the number and letter on the part itself.
+
+00:02:08.237 --> 00:02:09.729
+Now go make something!
+

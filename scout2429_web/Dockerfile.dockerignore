@@ -1,0 +1,8 @@
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+scout2429_web/.env
+scout2429_web/data
+scout2429_web/tests
+scout2429_web/worker
+scout2429_web/docs

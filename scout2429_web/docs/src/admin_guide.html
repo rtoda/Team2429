@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Scout2429 Admin Guide</title><link rel="stylesheet" href="guide.css"></head>
+<body>
+<h1>Scout<b>2429</b>: Admin Guide</h1>
+<p class="sub">For the scouting lead, strategy lead and drive coach: setting up an event, running a crew of scouts, and using the data
+to plan matches and build the pick list.</p>
+
+<div class="box key">
+  <h3>How Scout2429 thinks</h3>
+  <p style="margin:0">Public data does the counting; people do the judging. <b>Statbotics</b> gives every team's points by period (auto
+  fuel, fuel per hub shift, tower) from the first match, for every team, with no scouter. <b>The Blue Alliance</b> adds each robot's
+  official climb and OPR. <b>match13</b> adds per-match odds. Your scouts add what numbers can't see: driving, defense, feeding,
+  reliability, and notes. Every role score on the site is a 0&ndash;100 percentile among the teams at the event, blended from whichever of
+  these sources exist for that team.</p>
+</div>
+
+<h2>1. Access</h2>
+<table>
+  <tr><th style="width:24%">What</th><th>Details</th></tr>
+  <tr><td>Address</td><td><b>https://scout.frc2429.org</b> (the team's Cloudflare Tunnel to the team server). Port 8010 is open to the server itself only (<code>SCOUT_BIND</code> in <code>.env</code> opens it).</td></tr>
+  <tr><td>Scout code</td><td><code>SCOUT_CODE</code> in the server's <code>.env</code>. Everyone on the team types it once per phone (&#9881; Settings). Needed to see or submit anything.</td></tr>
+  <tr><td>Admin code</td><td><code>ADMIN_CODE</code>. Changes the <b>pick list</b> and the <b>crew roster</b>, imports and deletes data. Keep it to 1&ndash;3 people.</td></tr>
+  <tr><td>Guessing</td><td>10 wrong codes from one address in 10 minutes block that address for 10 minutes. A scout pressing an admin-only button with the right scout code does not count.</td></tr>
+</table>
+<p>Use codes of a few words (e.g. <code>orange-tower-blockhead</code>), not a short PIN. To change a code: edit <code>.env</code> on the NAS, then
+<code>sudo docker compose up -d</code>; everyone re-enters it in Settings.</p>
+
+<h2>2. Before the event</h2>
+<ol class="steps">
+  <li><b>Event key.</b> Set <code>EVENT_KEY</code> (e.g. <code>2027cagle</code>, from the event's TBA URL) in <code>.env</code> and restart. Each phone
+    can also override it in Settings, which is handy for practising on an old event.</li>
+  <li><b>Check the data sources.</b> &#9881; Settings &rarr; <b>Data sources &rarr; Check now</b>. Expect three &#10003;. Before the event starts
+    there are teams but no matches; that's normal.</li>
+  <li><b>Crew roster</b> (section 3) once you know who scouts.</li>
+  <li><b>Phones.</b> Hand out the <i>Scout Guide</i>. Each scout sets name + code, presses Check, and adds the site to the home screen.</li>
+  <li><b>Pit scouting</b> (Pit page) on day 1 if you have people: drivetrain, shooter, capacity, highest climb, can feed. Low weight in the
+    scores, but useful context, and it's the only source before matches are played.</li>
+</ol>
+
+<div class="page-break"></div>
+<h2>3. Running the crew (Crew page)</h2>
+<img class="shot" src="img/desk_crew_top.png" alt="Crew page">
+<p class="cap">Crew page: roster, the accuracy table, and the rotation (each scout's slot per match; &#127919; = follow that robot, &#10003;&#10003; = double-check).</p>
+
+<h3>Roster settings</h3>
+<table>
+  <tr><th style="width:24%">Field</th><th>What it does</th><th style="width:22%">Suggested</th></tr>
+  <tr><td>Names</td><td>One per line, spelled exactly as each scout types it in Settings (capitals don't matter).</td><td>4 scouts</td></tr>
+  <tr><td>Quals covered</td><td>Which qualification matches the crew scouts. Blank end = the first 80%.</td><td>1 to blank</td></tr>
+  <tr><td>Rotate every</td><td>Slots shift one step every N matches.</td><td>4</td></tr>
+  <tr><td>Double-check every</td><td>Every Nth match, the follower doubles an alliance instead, to measure agreement.</td><td>10</td></tr>
+</table>
+
+<h3>What each match gets (4 scouts)</h3>
+<table>
+  <tr><th style="width:18%">Slot</th><th>Who / why</th></tr>
+  <tr><td><span class="red">red</span>, <span class="blue">blue</span></td><td>One super-scout per alliance: ranks its 3 robots on driving, defense, feeding, and taps role, climb and breakdowns for each. Together: <b>every robot in every match</b>, about 9&ndash;10 sightings per team by the 80% mark.</td></tr>
+  <tr><td>&#127919; follow</td><td>One robot, full form. Chosen automatically: strong robots, robots in our next ~3 matches (counted double), and robots nobody has followed yet. Never 2429.</td></tr>
+  <tr><td>break</td><td>One scout off. With blocks of 4 everyone does red &rarr; blue &rarr; follow &rarr; break: three blocks on, one off, both colours.</td></tr>
+</table>
+<p>3 scouts: red, blue, break (no follower). 2: red and blue. 5+: extra followers. Scouts just open <b>Scout</b>: the assignment is filled in,
+and after Submit it moves to their next one.</p>
+<div class="box warn"><b>Changing the roster mid-event</b> (adding or removing a name, or changing "rotate every") reshuffles <i>future</i>
+slots. Past entries are untouched. Tell the scouts to look at their rotation box again. Swapping someone out is safest by
+keeping the name slot and having the new person type that name.</div>
+
+<h3>Watching quality: the accuracy table</h3>
+<table>
+  <tr><th style="width:24%">Column</th><th>Meaning</th></tr>
+  <tr><td>Climb vs TBA</td><td>Scout's endgame-climb taps that matched TBA's per-robot <code>endGameTower</code> / total checked. Appears a few minutes after each match, once TBA posts the score breakdown.</td></tr>
+  <tr><td>Auto climb vs TBA</td><td>Same, for <code>autoTower</code>. Only taps the scout actually made are checked.</td></tr>
+  <tr><td>Agrees with others</td><td>When two scouts rated the same robot in the same match (double-checks, or follower + alliance scout): how often role, climb and rank position matched.</td></tr>
+  <tr><td>Weight</td><td>0.25&ndash;1.0, from the climb checks (everyone starts at 0.75). It scales that scout's entries in the scouting averages and the super-scout rankings automatically.</td></tr>
+</table>
+<p>Use it to <b>coach</b>, not to blame: by mid-Friday you can see who needs help. <b>Latest disagreements with TBA</b> lists the specific
+matches; watch one together on the match video. Low agreement with good climb accuracy usually means rankings are being rushed.</p>
+
+<div class="page-break"></div>
+<h2>4. Using the data</h2>
+<h3>Teams page</h3>
+<img class="shot" src="img/desk_teams.png" alt="Teams page">
+<p class="cap">Click a column to sort. Role scores are percentiles among teams at the event; dots = how many sources stand behind the number (hover to see which).</p>
+<table>
+  <tr><th style="width:18%">Role</th><th>Built from</th></tr>
+  <tr><td>Offense</td><td>Statbotics fuel EPA; scouted fuel output; video (when the worker runs).</td></tr>
+  <tr><td>Auto</td><td>Statbotics auto points; scouted auto fuel.</td></tr>
+  <tr><td>Climb</td><td>TBA official per-robot climb (strongest); Statbotics tower EPA; scouted climbs; pit. A robot that has never climbed scores 0 on each of those sources, not a middling rank.</td></tr>
+  <tr><td>Feed</td><td>Super-scout feeding rank; how often scouted as feeder; pit "can feed".</td></tr>
+  <tr><td>Defense</td><td>Super-scout defense rank; scouted defense; and <b>defense impact</b>: how far opponents fell short of their pre-match EPA when this robot was against them (data only).</td></tr>
+  <tr><td>Driving</td><td>Super-scout driving rank.</td></tr>
+</table>
+<p><b>Flags:</b> <i>rising +N vs field</i> (improved more than the event's median since it started: a good late pick), <i>suppresses
+opponents</i> (defense impact &ge; 15 pts), <i>broke down N%</i>, <i>N failed climbs</i>, <i>not scouted</i> (once scouting has started).</p>
+
+<h3>Team page</h3>
+<img class="shot" src="img/desk_team.png" alt="Team page">
+<p class="cap">Roles with their sources, EPA by period, our scouting summary with notes, pit data, and every match with a video link.</p>
+
+<div class="page-break"></div>
+<h3>Match brief (Matches &rarr; a match): for the drive team</h3>
+<img class="shot" src="img/desk_brief.png" alt="Match brief">
+<p class="cap">Statbotics and match13 predictions, ranking-point odds, both alliances' role scores, and strategy notes.</p>
+<p>Notes are generated from the data: an opponent carrying most of their alliance's fuel ("worth a defender during their active shift"), a
+strong opposing defender, a low-scoring partner who can feed, and reliability risks on our side. Read them as prompts for the
+pre-match talk, not orders.</p>
+
+<h3>Pick list (Picks)</h3>
+<img class="shot" src="img/desk_picks.png" alt="Pick list">
+<ul>
+  <li><b>Weights</b> (admin): how much each role matters to us. <b>Complement 2429</b> raises the weight of roles where our own robot is
+    weak (one tower and one fuel supply: covering a hole beats doubling a strength). The arrow shows the weight actually used.</li>
+  <li><b>DNP</b> moves a team to the bottom. <b>Note</b> is visible on the team's page. Both are saved for all admins.</li>
+  <li><b>Alliance selection forecast</b>: 400 simulated selections where other captains pick by EPA with some disagreement. It shows who is
+    likely <b>gone</b> before our pick, and if we aren't a captain, who is most likely to pick us (so you know whose pit to visit).
+    It is not a recommendation of whom to pick.</li>
+  <li><b>During alliance selection:</b> tick <b>Taken</b> as teams are picked; the list re-ranks what's left.</li>
+</ul>
+
+<h2>5. The last 20% of qualifications</h2>
+<p>The crew covers the first 80% so scouts are free for the pick meeting and the end of quals. Before the meeting:</p>
+<ol class="steps">
+  <li>Sort Teams by <b>Seen</b>: anyone in your top ~24 with few sightings or conflicting notes needs a look.</li>
+  <li>Every match has a <b>video</b> link (team page, match list). Assign re-watches of specific matches that evening.</li>
+  <li>Statbotics and TBA keep updating through the last matches with no one in the stands. Re-check the pick list after the final quals.</li>
+</ol>
+
+<div class="page-break"></div>
+<h2>6. Other tools</h2>
+<table>
+  <tr><th style="width:22%">Where</th><th>What</th></tr>
+  <tr><td>Plan</td><td>Without a crew roster (1&ndash;2 scouts): which alliance to watch in upcoming matches, weighted toward strong robots we know least about and our next opponents/partners.</td></tr>
+  <tr><td>Pit</td><td>Pit interview form; shows how many teams have been visited.</td></tr>
+  <tr><td>Settings &rarr; Data</td><td><b>Scouting CSV</b> for spreadsheets. <b>Export JSON</b> to share with an allied team; <b>Import an ally's JSON</b> (admin) merges theirs, with their scouts labelled <code>&lt;label&gt;:&lt;name&gt;</code>.</td></tr>
+  <tr><td>Settings &rarr; Data sources</td><td>Asks Statbotics, TBA and match13 directly and shows &#10003;/&#10007; with the reason.</td></tr>
+</table>
+
+<h2>7. Server operations</h2>
+<h3>Deploy an update (Git Bash on the laptop, then on the NAS)</h3>
+<pre>cd /path/to/Team2429
+tar --exclude='__pycache__' --exclude='.pytest_cache' \
+    --exclude='scout2429_web/data' -cf scout2429_web.tar scout2429_web
+scp scout2429_web.tar &lt;user&gt;@&lt;server&gt;:/tmp/
+ssh &lt;user&gt;@&lt;server&gt;</pre>
+<pre>cd /path/to/scope/code
+sudo tar -xf /tmp/scout2429_web.tar
+cd scout2429_web
+sudo docker compose up -d --build</pre>
+<p>The archive never contains <code>.env</code> or the database, so updates keep both. <b>Back up</b> by copying
+<code>/path/to/scout/data/scout.db</code> (all scouting, pit, pick list and roster).</p>
+
+<h3>Troubleshooting</h3>
+<table>
+  <tr><th style="width:34%">Symptom</th><th>Cause / fix</th></tr>
+  <tr><td>"wrong or missing code" with the right code</td><td>Quotes or spaces in <code>.env</code>, or it was edited without a restart.
+    Check the lengths the server sees with the command below the table. Fix the line to <code>SCOUT_CODE=yourcode</code>, then
+    <code>sudo docker compose up -d</code>.</td></tr>
+  <tr><td>Site can't be reached (ERR_NAME_NOT_RESOLVED)</td><td>A cached DNS answer (e.g. a Pi-hole). Wait 30 min, flush the Pi-hole, or test on cellular.</td></tr>
+  <tr><td>Yellow "No connection to &hellip;" banner</td><td>The NAS lost internet; the site is showing the last saved data. Scouting still works.</td></tr>
+  <tr><td>A source shows &#10007; in Data sources</td><td>The message says why: missing key, key rejected (HTTP 401), rate limited (429), or unreachable.</td></tr>
+  <tr><td>Accuracy table stays "&ndash;"</td><td>Needs <code>TBA_AUTH_KEY</code>, and TBA posts per-robot results a few minutes after each match.</td></tr>
+  <tr><td>A scout has no rotation box</td><td>Their Settings name doesn't match the roster spelling.</td></tr>
+</table>
+<p style="margin-bottom:3pt">Code lengths as the server sees them (prints lengths, never the codes), from <code>/path/to/scope/code/scout2429_web</code>:</p>
+<pre>sudo docker compose exec scout python -c "import os; print({k: len(os.environ.get(k, ''))
+    for k in ('SCOUT_CODE', 'ADMIN_CODE')})"</pre>
+
+<div class="box warn">
+  <h3>Known limits</h3>
+  <ul style="margin:0">
+    <li>The <b>video worker</b> (GPU analysis of match video) is built up to the robot detector, which still needs training on labelled
+      2026 frames; until then the video columns stay empty. See <code>worker/README.md</code>.</li>
+    <li>The rotation and the Plan page have been tested on a completed event and on simulated data, not yet live at an event. Try them at a
+      week-0 or practice event first.</li>
+    <li>The data defense model can also credit robots that hoard the shared fuel. Scouts' defense rankings confirm which it is.</li>
+  </ul>
+</div>
+<p class="foot">Scout2429 · FRC Team 2429 · https://scout.frc2429.org · Game-specific fields live at the top of <code>scout_web/scoring.py</code>.</p>
+</body></html>

@@ -1,0 +1,4 @@
+fastapi==0.162.0
+starlette==1.10.0                    # imported directly (BackgroundTask); FastAPI's other apps get it through FastAPI
+uvicorn==0.54.0
+PyJWT[crypto]==2.15.1

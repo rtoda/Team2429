@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14181f">
+<title>Scout2429</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="manifest" href="/static/manifest.json">
+<link rel="icon" type="image/png" href="/static/blockhead-64.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+<header class="top">
+  <a href="#teams" class="brand"><img class="logo" src="/static/blockhead-96.png" width="28" height="28" alt=""><span>Scout<b>2429</b></span></a>
+  <a class="portal" href="https://team.frc2429.org" title="Team2429, the main portal: all the team sites">&larr; Team2429</a>
+  <nav id="nav">
+    <a href="#teams">Teams</a>
+    <a href="#strategy">Strategy</a>
+    <a href="#matches">Matches</a>
+    <a href="#plan">Plan</a>
+    <a href="#scout">Scout</a>
+    <a href="#pit">Pit</a>
+    <a href="#picks">Picks</a>
+    <a href="#crew">Crew</a>
+    <a href="#settings" title="Settings">&#9881;</a>
+  </nav>
+  <span id="event-chip" class="chip"></span>
+  <button id="who-chip" class="chip" title="Log off: hand this phone to the next scout" hidden></button>
+  <span id="queue-chip" class="chip warn" hidden></span>
+</header>
+<div id="stale" class="banner" hidden></div>
+<main id="view"><p class="dim">Loading&hellip;</p></main>
+<!-- hand-over by QR: shows this phone's waiting submissions, or scans another phone's -->
+<div id="qrbox" class="overlay" hidden><div class="panel overlay-inner">
+  <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b id="qrtitle"></b><button id="qrclose">Close</button></div>
+  <div id="qrimg" class="qrimg"></div>
+  <video id="qrvideo" class="qrvideo" playsinline muted hidden></video><canvas id="qrcanvas" hidden></canvas>
+  <p id="qrmsg" class="small"></p>
+  <div id="qrbtns" class="row"></div>
+</div></div>
+<script src="/static/qrcode.js"></script>
+<script src="/static/jsQR.js" defer></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

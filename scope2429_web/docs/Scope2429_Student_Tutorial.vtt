@@ -1,0 +1,137 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.994
+Hi, team 2429!
+
+00:00:02.994 --> 00:00:08.024
+This is Scope2429, where we keep every match our robot plays.
+
+00:00:08.024 --> 00:00:14.639
+Each match is a log from the robot, and here you can replay it, read its report, and watch its dashboard video.
+
+00:00:14.639 --> 00:00:20.293
+In a few minutes you will learn how to find a match, replay it, add a new one, and line up the match video.
+
+00:00:21.693 --> 00:00:28.675
+Open the team page, team.frc2429.org, and tap Scope2429.
+
+00:00:28.675 --> 00:00:31.894
+You do not need to sign in to look around.
+
+00:00:31.894 --> 00:00:35.231
+The archive lists every match, newest first.
+
+00:00:35.231 --> 00:00:39.685
+Use the search box to find one, or filter by event and by type.
+
+00:00:39.685 --> 00:00:45.373
+Report opens the one-page match report, and Watch MP4 plays the finished video.
+
+00:00:45.373 --> 00:00:48.430
+Click the match name to open the interactive replay.
+
+00:00:49.830 --> 00:00:54.217
+The replay shows what the robot saw and did, one moment at a time.
+
+00:00:54.217 --> 00:00:56.620
+Press play to watch the match.
+
+00:00:56.620 --> 00:01:01.117
+Drag the slider to jump to any moment, like the start of autonomous.
+
+00:01:01.117 --> 00:01:05.614
+Pick half speed to slow down a busy moment, or double speed to skim.
+
+00:01:05.614 --> 00:01:09.946
+If the replay stutters on a slow connection, choose Fast quality.
+
+00:01:09.946 --> 00:01:12.261
+The arrow keys and the space bar work too.
+
+00:01:13.661 --> 00:01:18.776
+The Match report tab is the one-page report that the Scope desktop app makes.
+
+00:01:18.776 --> 00:01:25.988
+It lists what needs attention first, then the battery, the CAN buses, the swerve modules and our scoring cycles.
+
+00:01:25.988 --> 00:01:28.325
+Scroll down for the details.
+
+00:01:28.325 --> 00:01:35.197
+The MP4 video tab plays the finished dashboard as an ordinary video, so you can watch it on your phone.
+
+00:01:35.197 --> 00:01:36.955
+Download MP4 saves a copy.
+
+00:01:38.355 --> 00:01:43.321
+To add a match, drop its .wpilog file on the box, or press choose files.
+
+00:01:43.321 --> 00:01:48.686
+If you have the CTRE hoot file and the robot's console log, add them together.
+
+00:01:48.686 --> 00:01:52.912
+They can also come later, and find their match by themselves.
+
+00:01:52.912 --> 00:01:58.562
+The site then does the rest on its own: it builds the report, and the dashboard video.
+
+00:01:58.562 --> 00:02:02.322
+A new match goes on the Practice list, where anyone can change it.
+
+00:02:03.722 --> 00:02:08.716
+To show the broadcast video next to the replay, open the match from the table.
+
+00:02:08.716 --> 00:02:13.382
+In step one, press Find on The Blue Alliance, or paste the YouTube link.
+
+00:02:13.382 --> 00:02:15.710
+In step two, press Auto-sync.
+
+00:02:15.710 --> 00:02:21.519
+It lines the video up with the log, using the field sounds and the match clock on the screen.
+
+00:02:21.519 --> 00:02:25.969
+If it is a little off, nudge it with the buttons, or set it by hand.
+
+00:02:25.969 --> 00:02:30.037
+Then tick include the match video, and press Render MP4.
+
+00:02:30.037 --> 00:02:33.845
+Rendering takes a few minutes, and the new video replaces the old one.
+
+00:02:35.245 --> 00:02:38.924
+Matches live on two lists, the tabs above the table.
+
+00:02:38.924 --> 00:02:44.180
+Practice is for anything you upload: anyone can change or delete a practice log.
+
+00:02:44.180 --> 00:02:49.211
+Important is for real competition matches, and shop practices worth keeping.
+
+00:02:49.211 --> 00:02:55.706
+Everyone can watch them, but only an admin can change or delete them, so nobody loses one by accident.
+
+00:02:55.706 --> 00:03:02.596
+A mentor moves a log between the lists with the Promote button, after signing in with Admin at the top right.
+
+00:03:02.596 --> 00:03:10.481
+At the top are two more pages: the Battery report compares every battery, and the Pit display loops the newest match on a screen in the pit.
+
+00:03:11.881 --> 00:03:13.216
+That is it!
+
+00:03:13.216 --> 00:03:15.293
+Three things to remember.
+
+00:03:15.293 --> 00:03:19.547
+Add the log after every match, with its hoot file if you have one.
+
+00:03:19.547 --> 00:03:24.226
+Line up the match video, so the replay and the video show the same moment.
+
+00:03:24.226 --> 00:03:29.171
+And practice on the Practice list, and leave the Important list to the mentors.
+
+00:03:29.171 --> 00:03:32.303
+Now open Scope2429, and replay a match!
+

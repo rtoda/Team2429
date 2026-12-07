@@ -1,0 +1,52 @@
+# RT Team2429 gitignore
+
+# ---- Secrets and data: never in git
+.env
+.env.*
+!.env.example
+# Local-only notes (server addresses, paths): never public
+*.local.md
+**/data/
+**/tmp/
+*.db
+*.db-*
+*.sqlite*
+
+# ---- Robot logs: uploaded to Scope2429 Web, never kept here
+*.wpilog
+*.hoot
+networktables.json
+
+# ---- Editors, tools and operating-system files (a name without a leading slash matches in every folder)
+.vscode/
+.idea/
+.claude/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# ---- Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+# virtual environments (scope2429_web/.venv alone is ~180 MB)
+.venv/
+venv/
+# packaging
+build/
+dist/
+*.egg-info/
+*.egg
+
+# ---- Large or downloaded files that are rebuilt or fetched again
+gear2429_web/docs/catalog_src/vendors/
+**/video_src/voices/
+scout2429_web/worker/training/dataset.zip
+scout2429_web/worker/training/*.pt
+scout2429_web/worker/training/runs/
+scout2429_web/worker/training/*.jpg
+scout2429_web/work/
+
+# ---- Temporary upload archives (scp / tar of the web apps for the server)
+*.tar
+*.tgz

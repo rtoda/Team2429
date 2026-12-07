@@ -1,0 +1,15 @@
+# The site needs FastAPI + uvicorn, python-multipart for the invoice / receipt uploads, and segno for the QR labels (pure Python,
+# no image library).  Same FastAPI versions as scout2429_web / scope2429_web (2026-10-26).
+fastapi==0.162.0
+uvicorn==0.54.0
+# checks Cloudflare Access's signed sign-in token (same version as scope2429_web)
+PyJWT[crypto]==2.15.1
+python-multipart==0.0.32
+segno==1.6.6
+# reading the items off invoices and receipts: PDF text (pdfplumber), and OCR for photos and scans (RapidOCR: its ONNX models come
+# inside the wheel, it runs on the CPU and nothing leaves the NAS).  Checked to install on Linux / Python 3.12 (2026-11-05).
+pdfplumber==0.11.10
+pypdfium2==5.14.0
+rapidocr-onnxruntime==1.4.4          # brings onnxruntime and OpenCV with it
+numpy==2.5.4                         # imported directly too (the OCR's image array)
+pillow==13.0.0                       # photos: read, black out, save without EXIF

@@ -1,0 +1,132 @@
+1
+00:00:00,500 --> 00:00:03,191
+Welcome to team 2429!
+
+2
+00:00:03,191 --> 00:00:08,439
+Our team runs its own web apps, for parts, skills, scouting and match replays.
+
+3
+00:00:08,439 --> 00:00:14,763
+They all start from one page, our main portal: team.frc2429.org.
+
+4
+00:00:14,763 --> 00:00:18,934
+This video shows you how to sign in, and what each app is for.
+
+5
+00:00:20,334 --> 00:00:24,988
+Open team.frc2429.org on your phone.
+
+6
+00:00:24,988 --> 00:00:27,738
+A Cloudflare page asks for your e-mail.
+
+7
+00:00:27,738 --> 00:00:35,212
+Type your club address, the one ending in @lacanadaengineeringclub.org, and tap Send login code.
+
+8
+00:00:35,212 --> 00:00:38,244
+A personal or school address will not work.
+
+9
+00:00:38,244 --> 00:00:42,968
+Now open your club e-mail, find the 6-digit code, and type it in.
+
+10
+00:00:42,968 --> 00:00:43,814
+That is all.
+
+11
+00:00:43,814 --> 00:00:46,141
+There is no password to remember.
+
+12
+00:00:46,141 --> 00:00:49,737
+You stay signed in for a month, on every team site.
+
+13
+00:00:49,737 --> 00:00:53,051
+This is the main portal: one tile for each app.
+
+14
+00:00:53,051 --> 00:00:57,282
+Add it to your home screen, and never share your login code.
+
+15
+00:00:58,682 --> 00:01:04,072
+Gear2429 knows every part and tool in the shop and in the pit.
+
+16
+00:01:04,072 --> 00:01:07,095
+Scan the label on a bin to see what is inside.
+
+17
+00:01:07,095 --> 00:01:09,001
+When you take a part, log it.
+
+18
+00:01:09,001 --> 00:01:13,668
+When the robot needs something we do not have, put it on the wish list.
+
+19
+00:01:13,668 --> 00:01:15,312
+Mentors place the orders.
+
+20
+00:01:16,712 --> 00:01:26,224
+Skill2429 shows the skills you can learn here, as trees: safety, build, design, electrical, programming and more.
+
+21
+00:01:26,224 --> 00:01:27,655
+Finish Safety first.
+
+22
+00:01:27,655 --> 00:01:29,443
+It opens the other trees.
+
+23
+00:01:29,443 --> 00:01:33,091
+Learn a skill, show a mentor, and they sign it off.
+
+24
+00:01:34,491 --> 00:01:37,338
+Scout2429 is for competitions.
+
+25
+00:01:37,338 --> 00:01:42,749
+You watch a match and record what each robot did, right on your phone, even with a weak signal.
+
+26
+00:01:42,749 --> 00:01:48,216
+Your notes become the match briefs for our drive team, and the pick list for alliance selection.
+
+27
+00:01:49,616 --> 00:01:55,407
+Scope2429 replays our robot's matches from its own logs, next to the match video.
+
+28
+00:01:55,407 --> 00:02:01,198
+You can see what the robot saw and did, find out what went wrong, and check how each battery held up.
+
+29
+00:02:02,598 --> 00:02:03,791
+That is the tour!
+
+30
+00:02:03,791 --> 00:02:08,700
+Gear and Skill each have a Help page, with a short video of their own.
+
+31
+00:02:08,700 --> 00:02:14,311
+Always start at the main portal, team.frc2429.org.
+
+32
+00:02:14,311 --> 00:02:18,870
+If signing in does not work, open its Help page, or ask a mentor.
+
+33
+00:02:18,870 --> 00:02:20,273
+Welcome to the team!
+

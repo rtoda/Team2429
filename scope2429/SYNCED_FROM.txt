@@ -1,0 +1,2 @@
+Copied from FRC2429_2026/gui/scope2429 by tools/sync_scope2429.py.
+227bb5d 2026-11-16 Scope2429: five loose ends from the review - robot's battery list, cache, batch, list tags, ffmpeg timeout (gui only)

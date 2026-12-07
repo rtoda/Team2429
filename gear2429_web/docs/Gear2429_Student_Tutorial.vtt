@@ -1,0 +1,200 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.437
+Hi, team 2429!
+
+00:00:02.437 --> 00:00:08.132
+This is Gear 2429, our app for every part and tool in the shop and in the pit.
+
+00:00:08.132 --> 00:00:14.766
+It tells you what we have, which bin it is in, and what is already ordered, so we never buy the same thing twice.
+
+00:00:14.766 --> 00:00:24.043
+In the next few minutes you will learn to sign in, scan a bin, count what is inside, keep the counts right, find parts, and ask for the parts our robot needs.
+
+00:00:25.443 --> 00:00:26.509
+First, sign in.
+
+00:00:26.509 --> 00:00:34.902
+Open gear.frc2429.org, or the team page, team.frc2429.org.
+
+00:00:34.902 --> 00:00:37.676
+A Cloudflare page asks for your e-mail.
+
+00:00:37.676 --> 00:00:45.215
+Type your club address, the one ending in @lacanadaengineeringclub.org, and tap Send login code.
+
+00:00:45.215 --> 00:00:49.695
+Open your club e-mail, find the 6-digit code, and type it in.
+
+00:00:49.695 --> 00:00:50.406
+That's it.
+
+00:00:50.406 --> 00:00:54.460
+You stay signed in for a month, on Gear, Scout and Scope.
+
+00:00:54.460 --> 00:01:02.995
+Now open Settings and type your real name, first name and last initial, because every change you make is signed with it.
+
+00:01:02.995 --> 00:01:03.635
+Tap Save.
+
+00:01:03.635 --> 00:01:07.476
+Add Gear to your home screen, so it opens like an app.
+
+00:01:07.476 --> 00:01:10.605
+And never share your login code with anyone.
+
+00:01:12.005 --> 00:01:17.752
+Every bin has a label like this one: a QR code, the bin number, and what it holds.
+
+00:01:17.752 --> 00:01:23.153
+Open your phone's camera, point it at the code, and tap the link that pops up.
+
+00:01:23.153 --> 00:01:25.300
+The bin opens right in the app.
+
+00:01:25.300 --> 00:01:27.862
+You can also tap Scan inside the app.
+
+00:01:29.262 --> 00:01:33.815
+Our bins are already set up, but in the app they start out empty.
+
+00:01:33.815 --> 00:01:39.279
+Your first job is the first count: open a bin and enter what is really inside.
+
+00:01:39.279 --> 00:01:43.903
+In Add parts to this bin, type the part number printed on the bag.
+
+00:01:43.903 --> 00:01:46.985
+For WCP parts, the four digits are enough.
+
+00:01:46.985 --> 00:01:51.818
+A green check shows the part's name, so you know it is the right one.
+
+00:01:51.818 --> 00:01:55.321
+Press enter, type how many, and press enter again.
+
+00:01:55.321 --> 00:01:58.963
+It is added, and the box is ready for the next part.
+
+00:01:58.963 --> 00:02:00.014
+Made a mistake?
+
+00:02:00.014 --> 00:02:00.645
+Tap undo.
+
+00:02:00.645 --> 00:02:03.377
+Keep going until the whole bin is done.
+
+00:02:04.777 --> 00:02:05.811
+Counts drift.
+
+00:02:05.811 --> 00:02:08.277
+Parts get used, moved, or lost.
+
+00:02:08.277 --> 00:02:12.811
+So every bin gets checked at least once every 60 days.
+
+00:02:12.811 --> 00:02:15.992
+The Check page shows which bins are due.
+
+00:02:15.992 --> 00:02:17.981
+Open one and look inside.
+
+00:02:17.981 --> 00:02:21.561
+Tap the check mark on each row that is right.
+
+00:02:21.561 --> 00:02:23.867
+If a number is wrong, fix it.
+
+00:02:23.867 --> 00:02:24.981
+Then tap Save.
+
+00:02:24.981 --> 00:02:27.924
+Every check is logged with your name.
+
+00:02:29.324 --> 00:02:32.147
+Many bins, 60 days: so we share the work.
+
+00:02:32.147 --> 00:02:36.574
+Your mentor gives each of you a few bins, for example one shelf each.
+
+00:02:36.574 --> 00:02:42.476
+Check your bins every few weeks, and the whole shop stays right without anyone doing it all.
+
+00:02:42.476 --> 00:02:47.480
+The Check page shows how many bins are done, so everyone can see the progress.
+
+00:02:48.880 --> 00:02:52.655
+Before you ask for a part, see what we already have.
+
+00:02:52.655 --> 00:02:53.381
+Open Find.
+
+00:02:53.381 --> 00:03:01.003
+Tap down through the categories, like Belts, Chain and Gears, then Belts and Pulleys, then HTD Pulleys.
+
+00:03:01.003 --> 00:03:04.633
+Or just type what you need, like 36t hex.
+
+00:03:04.633 --> 00:03:08.844
+Every part shows how many we have, and which bin it is in.
+
+00:03:08.844 --> 00:03:12.546
+Only what we have is ticked, so you see real stock.
+
+00:03:12.546 --> 00:03:16.321
+Untick it to search the whole WCP and REV catalog.
+
+00:03:17.721 --> 00:03:21.024
+Need something we do not have for the robot build?
+
+00:03:21.024 --> 00:03:22.610
+Put it on the wish list.
+
+00:03:22.610 --> 00:03:29.877
+Say what it is, what it is for, like 2027 drivetrain, how many, the part number, and the price.
+
+00:03:29.877 --> 00:03:31.264
+Watch the yellow box.
+
+00:03:31.264 --> 00:03:38.465
+It tells you if we already have it in a bin, if it is already ordered, or if a teammate already asked for it.
+
+00:03:38.465 --> 00:03:42.627
+Here, we already have two Krakens, so we only ask for two more.
+
+00:03:42.627 --> 00:03:43.156
+Tap Add.
+
+00:03:43.156 --> 00:03:47.120
+Mentors turn wishes into orders, so never order on your own.
+
+00:03:48.520 --> 00:03:49.324
+That is it!
+
+00:03:49.324 --> 00:03:50.202
+Three rules.
+
+00:03:50.202 --> 00:03:52.251
+Take something out of a bin?
+
+00:03:52.251 --> 00:03:52.763
+Log it.
+
+00:03:52.763 --> 00:03:53.860
+Need something?
+
+00:03:53.860 --> 00:03:57.738
+Put it on the wish list, and never order it yourself.
+
+00:03:57.738 --> 00:03:59.640
+And search before you ask.
+
+00:03:59.640 --> 00:04:06.736
+Check your bins every 60 days, and Gear 2429 will always know what we have.
+
+00:04:06.736 --> 00:04:08.858
+Now go build something great!
+

@@ -1,0 +1,9 @@
+{
+  "name": "Gear2429",
+  "short_name": "Gear2429",
+  "start_url": "/#home",
+  "display": "standalone",
+  "background_color": "#14181f",
+  "theme_color": "#14181f",
+  "icons": [{ "src": "/static/blockhead-192.png", "sizes": "192x192", "type": "image/png" }]
+}

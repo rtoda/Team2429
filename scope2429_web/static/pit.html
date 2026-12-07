@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scope2429 pit display</title>
+  <link rel="icon" type="image/png" href="/static/blockhead-64.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Scope2429">
+  <link rel="stylesheet" href="/static/pit.css">
+</head>
+<body>
+  <video id="v" autoplay loop playsinline></video>
+  <div id="empty" hidden>No processed matches yet.<small>The newest one plays here as soon as it is ready.</small></div>
+  <div id="status" aria-live="polite"></div>
+  <div id="brand"><img src="/static/blockhead-96.png" width="40" height="40" alt=""><span>2429Scope</span></div>
+  <nav id="bar" class="hidden" aria-label="Last matches">
+    <div id="picks"></div>
+    <div id="tools">
+      <button id="mute" title="Sound on / off">&#128266;</button>
+      <button id="full" title="Full screen">&#9974;</button>
+      <a href="/" title="All matches">All matches</a>
+      <a href="https://team.frc2429.org" title="Team2429, the main portal: all the team sites">&larr; Team2429</a>
+    </div>
+  </nav>
+  <script src="/static/pit.js"></script>
+</body>
+</html>

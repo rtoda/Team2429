@@ -1,0 +1,22 @@
+# The team portal.  The team's Cloudflare Tunnel (tunnel2429/) sends team.frc2429.org to it as http://portal:8030.
+# Copy .env.example to .env, fill it in, then   docker compose up -d --build   (after   docker network create team2429   once per server)
+services:
+  portal:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    networks: [default, team2429]
+    # the server itself only (curl http://localhost:8030/healthz); PORTAL_BIND=0.0.0.0 in .env opens it to the network
+    ports:
+      - "${PORTAL_BIND:-127.0.0.1}:${PORTAL_PORT:-8030}:8030"
+    # The Manuals shelf (uploaded manuals and their notes): a dataset on the server that user 1000 can write to.  Without
+    # MANUALS_PATH in .env this is a ./data folder here, which Docker makes owned by root: set it.
+    volumes:
+      - ${MANUALS_PATH:-./data}:/data
+      # Optional: your own tile list without a rebuild.  Put links.json in this folder and uncomment the next line.
+      # - ./links.json:/app/portal2429_web/portal_web/links.json:ro
+
+networks:
+  team2429:                # the private network the team's Cloudflare Tunnel (tunnel2429/) reaches every site on
+    name: team2429
+    external: true         # made once per server:  sudo docker network create team2429

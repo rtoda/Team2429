@@ -1,0 +1,8 @@
+# Linux containers and shell scripts need LF line endings; keep every text file LF in the repository.
+* text=auto eol=lf
+*.mp4 binary
+*.png binary
+*.pdf binary
+*.ico binary
+*.zip binary
+*.pt binary

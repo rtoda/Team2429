@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scope2429 match archive</title>
+  <link rel="icon" type="image/png" href="/static/blockhead-64.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Scope2429">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="bar brand">
+    <a class="brandlink" href="/" aria-label="FRC 2429 Blockheads Scope2429, all matches">
+      <img class="logo" src="/static/blockhead-96.png" width="48" height="48" alt="">
+      <span class="brandtext"><span class="flash">FRC 2429 Blockheads</span><span class="sub">Scope2429 &middot; match archive</span></span>
+    </a>
+    <a class="portal" href="https://team.frc2429.org" title="Team2429, the main portal: all the team sites">&larr; Team2429</a>
+    <a class="dim" href="/batteries" title="Every match's battery numbers side by side">Battery report</a>
+    <a class="dim" href="/pit" title="Full-screen loop of the newest match, for the pit display">Pit display</a>
+    <span id="authbox"></span>
+  </header>
+  <main class="wide">
+    <details class="card howto" id="howto" open>
+      <summary>How to use</summary>
+      <video class="tutorial" controls playsinline preload="metadata" src="/guide/tutorial.mp4">
+        <track kind="captions" src="/guide/tutorial.vtt" srclang="en" label="English" default></video>
+      <p class="dim">A short video: find a match, replay it, add one, and line up the match video. Captions: the <b>CC</b> button.</p>
+      <ol>
+        <li><b>Add a match</b> below: drop its <b>.wpilog</b>, the CTRE <b>.hoot</b> and the robot <b>console_*.log</b> of that match, all three from the same folder on the SystemCore's USB drive. The site says which one is missing, and starts processing when all three are here (a missing one can be dropped later and finds its match). Then it makes the report and the dashboard video by itself.</li>
+        <li><b>Find a match</b> in the table (newest first). Search or filter by type and event. <b>Report</b> opens the one-page match report (with a button to the detailed one), <b>Watch MP4</b> plays the finished video, and the <b>match name</b> opens the interactive replay.</li>
+        <li><b>Add the match video:</b> open the match (click its name), press <b>Find on The Blue Alliance</b>, then <b>Auto-sync</b> to line it up with the log (fine-tune with the nudge buttons), then tick <b>Include the YouTube match video</b> and <b>Render MP4</b>.</li>
+        <li><b>Two lists:</b> <b>Important</b> (real matches and kept shop practices; everyone can watch them, only an admin can change or delete them) and <b>Practice</b> (anyone can add, process and delete these). An admin promotes a practice log to Important. Admins sign in with the <b>Admin</b> button at the top right.</li>
+      </ol>
+    </details>
+    <section class="card">
+      <h2>Add a match</h2>
+      <div id="drop">Drop all three files of a match here: its <b>.wpilog</b>, <b>.hoot</b> and <b>console_*.log</b> (the same folder on the USB drive), or
+        <label class="btn" for="logfile">choose files</label>
+        <input id="logfile" type="file" accept=".wpilog,.hoot,.log" multiple hidden>
+        <div class="dim">Processing waits until all three files are here; a missing one is named below. Report, hoot conversion and the dashboard video then follow on their own.</div>
+      </div>
+      <div class="msg" id="upmsg"></div>
+    </section>
+    <section class="card">
+      <h2>Matches</h2>
+      <div class="tabs" id="tiers">
+        <button data-tier="important" class="on" title="Real matches and shop practices worth keeping. Everyone can watch them; only admins can change or delete them.">Important <span id="n-important"></span></button>
+        <button data-tier="practice" title="Anything students upload and process. An admin can promote one to Important.">Practice <span id="n-practice"></span></button>
+      </div>
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search matches" aria-label="Search matches">
+        <select id="kindfilter" aria-label="Type of log">
+          <option value="">All logs</option><option value="comp">Competition matches</option><option value="qual">Qualification</option>
+          <option value="playoff">Playoff / finals</option><option value="practice-match">Practice matches</option><option value="drive">Practice drives</option>
+        </select>
+        <select id="eventfilter" aria-label="Event"><option value="">All events</option></select>
+        <span class="dim" id="count"></span>
+      </div>
+      <div class="tablewrap">
+        <table class="matches">
+          <thead><tr><th>Time (Los Angeles)</th><th>Match</th><th>Alliance</th><th>Teams</th><th>Win odds</th><th>Result</th><th>Processed video</th><th>Report</th><th>Data</th><th></th></tr></thead>
+          <tbody id="rows"><tr><td colspan="10" class="dim">Loading&hellip;</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card" id="backup" hidden>
+      <h2>Backup (admins)</h2>
+      <p class="dim">One zip, laid out like the server's data folder; the README inside says how to rebuild the site from it. Keep one after each event.</p>
+      <p><a class="btn secondary" href="/api/backup.zip?what=meta" download>Match details only (small)</a>
+        <a class="btn" href="/api/backup.zip?what=logs" download>Details and uploaded logs (rebuilds the site)</a>
+        <a class="btn secondary" href="/api/backup.zip?what=all" download>Everything, with reports and MP4s (large)</a></p>
+    </section>
+  </main>
+  <script src="/static/auth.js"></script>
+  <script src="/static/odds.js"></script>
+  <script src="/static/index.js"></script>
+</body>
+</html>

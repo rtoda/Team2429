@@ -1,0 +1,27 @@
+:root { color-scheme: dark; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 16px system-ui, sans-serif; color: #eee; cursor: none; }
+body.active { cursor: default; }
+video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+#empty { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 36px; }
+#empty small { margin-top: 12px; font-size: 18px; color: #999; }
+#empty[hidden] { display: none; }
+#status { position: fixed; bottom: 10px; left: 14px; padding: 4px 10px; border-radius: 12px; background: rgba(0, 0, 0, .6); font-size: 14px; color: #ffc533; }
+/* the team mark sits in the bottom-right corner: the top of the picture holds the match clock and score, and the buttons take the bottom when shown */
+#brand { position: fixed; bottom: 8px; right: 12px; display: flex; align-items: center; gap: 8px; padding: 3px 12px 3px 6px; border-radius: 22px;
+  background: rgba(0, 0, 0, .55); font-weight: 800; letter-spacing: .04em; font-size: 20px; color: #ffc533; opacity: .9; transition: opacity .3s; pointer-events: none; }
+#brand img { display: block; }
+body.active #brand { opacity: 0; }
+#status:empty { display: none; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; align-items: stretch; padding: 10px 12px; background: linear-gradient(transparent, rgba(0, 0, 0, .85) 30%);
+  transition: opacity .3s; }
+#bar.hidden { opacity: 0; pointer-events: none; }
+#picks { flex: 1; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+#picks button { padding: 8px 6px; border: 1px solid #555; border-radius: 6px; background: rgba(30, 30, 34, .9); color: #eee; font: inherit; text-align: center; cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#picks button small { display: block; font-size: 11px; color: #999; overflow: hidden; text-overflow: ellipsis; }
+#picks button.on { border-color: #ffc533; background: #4a3a0a; }
+#picks button.new::after { content: " NEW"; color: #ffc533; font-size: 11px; font-weight: 700; }
+#picks button.saved small::before { content: "\2713  "; color: #3cb371; }
+#tools { display: flex; flex-direction: column; gap: 6px; align-items: stretch; justify-content: center; }
+#tools button, #tools a { padding: 5px 10px; border: 1px solid #555; border-radius: 6px; background: rgba(30, 30, 34, .9); color: #eee; font-size: 14px; text-align: center; text-decoration: none; cursor: pointer; }
+@media (max-width: 900px) { #picks { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
