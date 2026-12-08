@@ -233,8 +233,8 @@ def create_app(settings: Settings | None = None, auth_verifier=None, replay_serv
 
     @app.get("/login", include_in_schema=False)
     def login(request: Request, next: str = "/"):
-        """The Admin button.  Cloudflare Access guards this one path with its e-mail login; once it has vouched for an address on the
-        ADMIN_EMAILS list, the browser gets our own session cookie and every other page knows the admin from then on."""
+        """The Admin button.  Cloudflare Access (the team's application, in front of the whole site) has vouched for the address; one
+        on the ADMIN_EMAILS list gets our own admin session cookie, any other a member's."""
         a = request.app.state.auth
         target = safe_next(next)
         if a.mode == "none":
@@ -246,7 +246,7 @@ def create_app(settings: Settings | None = None, auth_verifier=None, replay_serv
             return RedirectResponse(target)
         who = a.cf_identity(request)
         if not who:
-            return notice("Admin sign-in is not available", "Cloudflare Access did not sign this request. It has to be set up to protect the <b>/login</b> path of this site.", 401)
+            return notice("Admin sign-in is not available", "Cloudflare Access did not sign this request. This site has to be behind the team's Cloudflare Access application.", 401)
         if who.lower() not in settings.admins and settings.require_login:     # a team member: signed in for the site, not an admin
             resp = RedirectResponse(target)
             resp.set_cookie(SESSION_COOKIE, a.make_session(who, MEMBER_SESSION_SECONDS), max_age=MEMBER_SESSION_SECONDS, httponly=True,

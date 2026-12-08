@@ -117,7 +117,7 @@ alone. **Do not edit it here.** Change it in FRC2429_2026 and run `tools/sync_sc
 ```
 phone / laptop
       |
-Cloudflare Access   one-time code by e-mail; one sign-in (1 month) covers every site
+Cloudflare Access   one-time code by e-mail; one sign-in (1-month global session) covers every site
       |
 Cloudflare Tunnel   one tunnel (tunnel2429/), dials out from the server, so the router needs no open ports
       |
@@ -129,10 +129,11 @@ team server (Docker network "team2429": the tunnel reaches each site by its cont
   └─ gear   :8020     holds the team's list of names (Skill2429's people)
 ```
 
-- **Sign-in:** one Cloudflare Access application covers the portal, Gear (with Skill2429, Pit2429 and Make2429), Scout and Scope, with
-  a 1-month session, so a signed-in phone opens every site without signing in again. Each app also checks Cloudflare's signed
-  token itself (`cf_access.py`, Scope's `auth.py`), so a request that reaches a port without going through Cloudflare proves
-  nothing. Admins are
+- **Sign-in:** one Cloudflare Access application, the portal's (`team`), covers the portal, Gear (with Skill2429, Pit2429 and
+  Make2429), Scout and Scope, with a 1-month session, so a code entered on any site opens every other site for a month. **Who gets
+  in is decided only by its two policies** (`club members`: the club e-mail domain; `members and parents`: single addresses): to let
+  a mentor in, add their address there, nothing else. Each app checks Cloudflare's signed token itself (`cf_access.py`, Scope's
+  `auth.py`), so a request that reaches a port without going through Cloudflare proves nothing. Admins are
   listed by e-mail in each app's `.env` (`ADMIN_EMAILS`). The Cloudflare setup is described step by step in the
   [portal's README](portal2429_web/README.md).
 - **Names:** the team's one list of people is Skill2429's, in Gear
@@ -211,8 +212,7 @@ setting. The settings that must agree between apps are:
 
 | Setting | Where | Note |
 |---|---|---|
-| `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD` | every app | From the Cloudflare Access application. Scope has its own application, for `/login` only |
-| `ALLOWED_DOMAIN`, `EXTRA_EMAILS` | portal, Gear, Scout | Who gets in: the club domain, plus single addresses for mentors and parents |
+| `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD` | every app | From the one Cloudflare Access application (`team`): the same in all four |
 | `ADMIN_EMAILS` | portal, Gear, Scout, Scope | Admins, by e-mail |
 | `ROSTER_KEY` | every app | The same long random value in all four |
 | `BACKUP_KEY` | every app | Another long random value, the same in all four: the portal's **Download everything** fetches each site's backup with it (only inside the server, never through Cloudflare) |

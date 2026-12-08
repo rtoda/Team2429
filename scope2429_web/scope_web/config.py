@@ -78,7 +78,7 @@ class Settings:
         if self.allow_no_auth:
             return "none"
         raise ConfigError(
-            "No admin sign-in configured.  Set CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD (Cloudflare Access on /login, recommended) or "
+            "No admin sign-in configured.  Set CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD (the team's Cloudflare Access application, recommended) or "
             "ADMIN_PASSWORD, or ALLOW_NO_AUTH=1 for local development only.")
 
     @property

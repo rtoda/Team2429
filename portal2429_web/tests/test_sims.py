@@ -78,7 +78,6 @@ def test_a_simulator_runs_in_a_sandbox_never_as_this_site(c):
 def test_only_signed_in_members(c):
     m = add(c, ANA).json()
     assert c.get("/sims").status_code == 403 and c.get("/api/sims").status_code == 403 and c.get(m["url"]).status_code == 403
-    assert add(c, "someone@gmail.com").status_code == 403
 
 
 def test_a_note_is_needed(c):

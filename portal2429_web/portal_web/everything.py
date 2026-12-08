@@ -227,8 +227,9 @@ network (`team2429`) and reach each other by container name; the apps' ports are
 How they connect:
 - **Names:** the team's one list of people is Skill2429's (`skills.db`, table `people`, keyed by e-mail). The portal, Scout and Scope
   read it from Gear over the private network with `ROSTER_KEY` (`roster.py`, a copy in each).
-- **Sign-in:** every app checks Cloudflare Access's signed token itself (Gear and Scout `cf_access.py`, Scope `auth.py`, the portal
-  `app.py`); admins are `ADMIN_EMAILS` in each `.env`. Shared codes (`TEAM_CODE`, `ADMIN_CODE`, `SCOUT_CODE`) are only for running
+- **Sign-in:** one Cloudflare Access application (`team`) covers all four sites, and its policies alone decide who gets in (the club
+  e-mail domain, plus single addresses in `members and parents`). Every app checks Cloudflare's signed token itself (Gear and Scout
+  `cf_access.py`, Scope `auth.py`, the portal `app.py`); admins are `ADMIN_EMAILS` in each `.env`. Shared codes (`TEAM_CODE`, `ADMIN_CODE`, `SCOUT_CODE`) are only for running
   without Cloudflare.
 - **This download:** the portal fetches each site's backup with `BACKUP_KEY` (`backup.py`, a copy in each app: `key_ok`,
   `stream_zip`, `source_files`; the portal's `everything.py` writes these notes).

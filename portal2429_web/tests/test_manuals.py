@@ -60,7 +60,6 @@ def test_help_lists_the_new_tiles_too(c):
 
 def test_only_signed_in_members_use_the_shelf(c):
     assert c.get("/manuals").status_code == 403 and c.get("/api/manuals").status_code == 403
-    assert add(c, "someone@gmail.com", "a.pdf").status_code == 403
     assert c.get("/manuals", headers=H(ANA)).status_code == 200 and "Manuals" in c.get("/manuals", headers=H(ANA)).text
 
 

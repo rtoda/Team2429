@@ -6,8 +6,11 @@ checks that signature, so a request that skipped Cloudflare (someone on the serv
 nothing, and turns the e-mail into a level:
 
     admin   the address is in ADMIN_EMAILS
-    team    the address ends in @ALLOWED_DOMAIN, or is in EXTRA_EMAILS (or ADMIN_EMAILS)
-    ""      anything else, or no valid token
+    team    any other address Cloudflare vouches for
+    ""      no valid token
+
+Who may sign in at all is decided in one place, the Access application's policies in the Cloudflare dashboard: Cloudflare only
+signs a token for this application (its AUD tag) after a policy let the person in, so a genuine token is the proof.
 
 The same file is copied into gear_web/ and scout_web/ (each app is its own Docker build); keep the two copies the same.
 """
@@ -21,11 +24,9 @@ def email_set(text: str) -> frozenset[str]:
 
 
 class Access:
-    def __init__(self, team_domain: str, aud: str, allowed_domain: str = "", extra_emails: str = "", admin_emails: str = "",
-                 verifier: Callable[[str], str] | None = None) -> None:
+    def __init__(self, team_domain: str, aud: str, admin_emails: str = "", verifier: Callable[[str], str] | None = None) -> None:
         self.team, self.aud = (team_domain or "").strip(), (aud or "").strip()
-        self.domain = (allowed_domain or "").strip().lower().lstrip("@")
-        self.extra, self.admins = email_set(extra_emails), email_set(admin_emails)
+        self.admins = email_set(admin_emails)
         self._verifier, self._jwks = verifier, None
 
     @property
@@ -56,11 +57,7 @@ class Access:
     def level(self, email: str) -> str:
         if not email:
             return ""
-        if email in self.admins:
-            return "admin"
-        if (self.domain and email.endswith("@" + self.domain)) or email in self.extra:
-            return "team"
-        return ""
+        return "admin" if email in self.admins else "team"
 
 
 def cross_site(method: str, headers) -> bool:

@@ -118,7 +118,7 @@ WISH_FIELDS = {"description": lambda v: _text(v), "purpose": lambda v: _text(v, 
 def create_app(settings: Settings | None = None, verifier=None, pit_fetch=None) -> FastAPI:
     s = settings or Settings.from_env()
     s.check()
-    access = Access(s.cf_team_domain, s.cf_aud, s.allowed_domain, s.extra_emails, s.admin_emails, verifier)
+    access = Access(s.cf_team_domain, s.cf_aud, s.admin_emails, verifier)
     store = Store(s.data_dir, s.seed_catalog)
     secret = s.link_secret()
     app = FastAPI(title="Gear2429", docs_url=None, redoc_url=None)

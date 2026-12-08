@@ -4,10 +4,10 @@
 roster, the manuals shelf and the Sim Playground. It is the one place to move between sites: each site's top row lists only its own
 pages, with a **← Team2429** button back here (the portal's own Help, Roster, Manuals and Sim Playground pages have it too). Team members sign in
 with a one-time code sent to their **@lacanadaengineeringclub.org** address, through Cloudflare Access. One sign-in covers every
-site that is in the same Access application.
+team site (see "One sign-in for every site" below).
 
 The app checks Cloudflare's signed token itself as well. A request that skipped Cloudflare (someone on the server's network going
-straight to port 8030) gets "Not signed in", and so does a signed-in address outside the club domain.
+straight to port 8030) gets "Not signed in". Who may sign in at all is decided only by the Access application's policies (below).
 
 ## 1. Cloudflare Access (once, in the Cloudflare dashboard)
 
@@ -15,12 +15,10 @@ straight to port 8030) gets "Not signed in", and so does a signed-in address out
 
 **Zero Trust → Access → Applications → Add an application → Self-hosted:**
 
-- Name: `Team2429`. Session duration: **1 month** (scouting phones must not be signed out mid-event). Give every team
-  application the same 1 month, and check that no policy sets a shorter one of its own; the global session duration (newer
-  dashboard: **Access controls → Access settings**) can stay "Same as application session timeout".
-- Public hostnames (one application, so one sign-in covers all of them): `team.frc2429.org`, `gear.frc2429.org` (Skill2429 and
-  Pit2429 are its `/skills` and `/pit`), `scout.frc2429.org`, `scope.frc2429.org`. Scope2429 checks the sign-in itself as well
-  (its `REQUIRE_LOGIN`), and its `/login` has its own application for the admin sign-in (see scope2429_web's README).
+- Name: `team`. Session duration: **1 month** (scouting phones must not be signed out mid-event).
+- Public hostnames: `team.frc2429.org`, `gear.frc2429.org` (Skill2429, Pit2429 and Make2429 are its `/skills`, `/pit` and
+  `/make`), `scout.frc2429.org`, `scope.frc2429.org`. This is the team's **only** sign-in application: no site has one of its own,
+  and its policies are the one list of who gets in (the sites check only that Cloudflare signed the request).
 - Login methods: **One-time PIN** only. Turn off "Instant Auth" choices you do not use.
 
 Policies, in this order:
@@ -29,9 +27,9 @@ Policies, in this order:
 |---|---|---|
 | `open paths` | **Bypass** | Include → Everyone. Then give this policy its own path-limited application (below). |
 | `club members` | **Allow** | Include → **Emails ending in** `@lacanadaengineeringclub.org` |
-| `mentors and parents` | **Allow** | Include → **Emails** → each address that has no club e-mail |
+| `members and parents` | **Allow** | Include → **Emails** → each address that has no club e-mail |
 
-A Bypass policy applies to a whole application, so make a **second** self-hosted application named `Team2429 open paths` with
+A Bypass policy applies to a whole application, so make a **second** self-hosted application named `team open paths` with
 these public hostnames and paths, and only the Bypass policy:
 
 - `team.frc2429.org/apple-touch-icon.png` (iOS fetches the home-screen icon without the sign-in cookie)
@@ -39,8 +37,13 @@ these public hostnames and paths, and only the Bypass policy:
 - `team.frc2429.org/help` (the Help page and its video: a new student who cannot sign in yet has to be able to open it;
   the path covers `/help/intro.mp4` and `/help/intro.vtt` too)
 
-Then open the `Team2429` application's **Overview** and copy the **Application Audience (AUD) Tag**, and note your team domain
+Then open the `team` application's **Overview** and copy the **Application Audience (AUD) Tag**, and note your team domain
 (`<team>.cloudflareaccess.com`). Both go into `.env`.
+
+**One sign-in for every site.** All four sites are in this one application, and **Access controls → Access settings → global
+session duration** is 1 month, so a code entered on any site opens the others. Once a month the first site opened asks for a code
+again. **To let someone in** (a mentor or parent without a club address): add their address to `members and parents`. Nothing
+else, no `.env`.
 
 **Networks → Tunnels → the team's tunnel → Public hostnames → Add:** `team.frc2429.org` → `http://portal:8030`. The tunnel is
 [`tunnel2429/`](../tunnel2429) (one for every site); it reaches the portal by its container name on the `team2429` Docker network.
@@ -49,7 +52,7 @@ Then open the `Team2429` application's **Overview** and copy the **Application A
 
 ```
 docker network create team2429          once per server (the network the team's tunnel reaches every site on)
-cp .env.example .env        then fill in CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD, and any EXTRA_EMAILS
+cp .env.example .env        then fill in CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD
 docker compose up -d --build
 ```
 
@@ -134,7 +137,7 @@ the README as left out, and the rest still come. Code: `portal_web/everything.py
 
 ## A new site behind the same sign-in
 
-Add the site's hostname to the `Team2429` application (and its `/apple-touch-icon.png` and `/healthz` to the open-paths one), give
+Add the site's hostname to the `team` application (and its `/apple-touch-icon.png` and `/healthz` to the open-paths one), give
 the app a `cf_access.py` like Gear's and Scout's so it checks the token itself, and add a tile to `links.json`.
 
 ## Laptop preview and tests

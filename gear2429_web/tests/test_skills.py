@@ -41,7 +41,6 @@ def test_page_and_starter_trees(c):
 
 def test_needs_a_sign_in(c):
     assert c.get("/api/skills/state").status_code == 403
-    assert c.get("/api/skills/state", headers=as_("someone@gmail.com")).status_code == 403
 
 
 def test_only_mentors_sign_off_and_only_students_are_signed_off(c):

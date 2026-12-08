@@ -4,11 +4,11 @@ Who is who on the site.
 Anyone with the address may look at everything and work on *practice* logs.  Only an admin may change important data, so the one thing a
 visitor can do to "sign in" is the Admin button, which opens /login.
 
-Admin sign-in is the e-mail login of Cloudflare Access (a one-time PIN mailed to the address).  Access protects only the /login path: it
-signs the request with a JWT in the `Cf-Access-Jwt-Assertion` header.  The server checks that signature itself, not just that the header
-exists (anyone who could reach the container directly could otherwise type the header), and then hands the browser its own signed session
-cookie, so every other page and API call knows the admin without Access having to sit in front of the whole site.  ADMIN_EMAILS lists
-the addresses that count as admins; any other address that gets through Access is still just a visitor.
+Sign-in is the team's one Cloudflare Access application (the portal's, team.frc2429.org): it sits in front of the whole site, asks for
+the one-time code, and signs every request with a JWT (`Cf-Access-Jwt-Assertion` header, `CF_Authorization` cookie).  The server checks
+that signature itself, not just that the header exists (anyone who could reach the container directly could otherwise type the header).
+Who may sign in is decided only by that application's policies; ADMIN_EMAILS lists the addresses that count as admins here.  /login
+also hands the browser our own signed session cookie (still works if Access ever guards only the /login path).
 
 Without Cloudflare Access a password (HTTP Basic, ADMIN_PASSWORD) works, and ALLOW_NO_AUTH=1 makes everyone an admin for local development.
 """

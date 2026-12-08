@@ -48,7 +48,7 @@ def make(tmp_path, key=KEY, scope_breaks=True):
             if scope_breaks:
                 raise ConnectionResetError("gone")
         return scope()
-    env = {"CF_ACCESS_TEAM_DOMAIN": "team", "CF_ACCESS_AUD": "aud", "ADMIN_EMAILS": COACH, "EXTRA_EMAILS": COACH,
+    env = {"CF_ACCESS_TEAM_DOMAIN": "team", "CF_ACCESS_AUD": "aud", "ADMIN_EMAILS": COACH,
            "DATA_DIR": str(tmp_path / "data"), "BACKUP_KEY": key}
     c = TestClient(create_app(Settings(env), verifier=lambda t: t, backup_fetch=fetch))
     return c, asked

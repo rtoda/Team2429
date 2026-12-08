@@ -218,7 +218,7 @@ The portal's **Download everything** includes this zip (it fetches it with `BACK
 
 The app lives in `/path/to/scope/code/gear2429_web`, and its data in `/path/to/scope/gear` (the real server address and paths are
 kept off git, in the admin's `NAS_NOTES.local.md`). The settings are in `.env` (copy `.env.example`; its comments explain each
-one): Cloudflare sign-in (`CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`, `ALLOWED_DOMAIN`, `EXTRA_EMAILS`, `ADMIN_EMAILS`),
+one): Cloudflare sign-in (`CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`, `ADMIN_EMAILS`),
 `SKILL_MENTOR_EMAILS`, `ROSTER_KEY`, `BACKUP_KEY`, `PUBLIC_URL`, `DATA_PATH`, and Pit2429's `TBA_AUTH_KEY` and `NEXUS_API_KEY`.
 
 To update, run this on the laptop, in the `Team2429/` folder:

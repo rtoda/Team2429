@@ -17,7 +17,7 @@ def verify(token):                     # a stand-in for Cloudflare's signature c
 @pytest.fixture
 def sso(tmp_path):
     s = Settings(data_dir=tmp_path / "d", seed_catalog=False, cf_team_domain="team", cf_aud="aud",
-                 admin_emails="Coach@Example.com", extra_emails="parent@gmail.com", team_code="old", admin_code="oldadmin")
+                 admin_emails="Coach@Example.com", team_code="old", admin_code="oldadmin")
     return TestClient(create_app(s, verifier=verify))
 
 
@@ -34,10 +34,10 @@ def test_club_member_is_team_and_admin_is_named_by_email(sso):
     r = sso.post("/api/check", headers=as_(f"Student@{CLUB}")).json()
     assert r == {"ok": True, "level": "team", "email": f"student@{CLUB}", "name": "student"}
     assert sso.post("/api/check", headers=as_("coach@example.com")).json()["level"] == "admin"
-    assert sso.post("/api/check", headers=as_("parent@gmail.com")).json()["level"] == "team"
+    assert sso.post("/api/check", headers=as_("parent@gmail.com")).json()["level"] == "team", "the Access policy let them in"
 
 
-@pytest.mark.parametrize("email", [None, "forged", "someone@gmail.com", f"x@{CLUB}.evil.com"])
+@pytest.mark.parametrize("email", [None, "forged"])
 def test_outsiders_get_nothing(sso, email):
     assert sso.get("/api/summary", headers=as_(email)).status_code == 403
 

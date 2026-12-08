@@ -14,8 +14,8 @@ browser --> Cloudflare (Access e-mail login) --> Cloudflare Tunnel --> cloudflar
 ```
 
 - The site runs in Docker on the team server. The tunnel dials **out**, so the router needs no open ports.
-- The site is behind the team sign-in (`REQUIRE_LOGIN=1`): anyone not signed in is sent to `/login`, where Cloudflare Access asks for
-  the club e-mail. Every signed-in member can look at every match and add or change Practice logs; the **Admin** button (top right)
+- The site is behind the team sign-in: the portal's Cloudflare Access application (`team`) covers `scope.frc2429.org` like the other
+  sites, so one code on any team site opens Scope too (`REQUIRE_LOGIN=1` also turns away anything that skipped Cloudflare). Every signed-in member can look at every match and add or change Practice logs; the **Admin** button (top right)
   is for `ADMIN_EMAILS`. The app checks Cloudflare's signed token itself and then gives the browser its own signed session cookie
   (30 days for members and admins, like the Cloudflare Access session), so a typed-in header proves nothing. Every answer carries
   `X-Robots-Tag: noindex` and `/robots.txt` turns search engines away.
@@ -26,10 +26,10 @@ browser --> Cloudflare (Access e-mail login) --> Cloudflare Tunnel --> cloudflar
 1. **Domain.** Put a domain on Cloudflare (register one there or move DNS). Example: `yourteam.org`.
 2. **Tunnel.** The team's one tunnel is [`tunnel2429/`](../tunnel2429) (its README sets it up; its `.env` holds the token). Add a
    public hostname to it, for example `scope.yourteam.org`, service `HTTP`, URL `scope:8000`.
-3. **Access (admin login only).** Zero Trust > Access > Applications > Add > Self-hosted, domain `scope.yourteam.org`, **path `login`**
-   (so the whole site is NOT behind a login), with a policy that allows the admins' email addresses (One-time PIN). If an application already
-   covers the whole hostname, change its path to `login` or delete it and make this one. Copy the application's **AUD tag**, and your
-   **team domain** (the `<team>` of `<team>.cloudflareaccess.com`). Put the same addresses in `ADMIN_EMAILS`.
+3. **Access.** Add `scope.yourteam.org` (no path) to the portal's Access application `team` (see portal2429_web's README); make no
+   application of Scope's own. Add `scope.yourteam.org/apple-touch-icon.png` and `/healthz` to `team open paths`. Put that
+   application's **AUD tag** and your **team domain** (the `<team>` of `<team>.cloudflareaccess.com`) in `.env`, the same as the other
+   sites. Who gets in is the application's policies; who is an admin is the app's `ADMIN_EMAILS`.
 4. **NAS.** Create a dataset for the data. The container runs as user `1000`, so that user must be able to write to it
    (or change `user:` in `docker-compose.yml`).
 5. **Configure.** `cp .env.example .env` and fill it in (`CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`, `DATA_PATH`,
@@ -48,7 +48,7 @@ sign-in configured, unless `ALLOW_NO_AUTH=1` (local development only: everyone i
 **Visitors** (nobody signed in) can open every match, replay it, read the report and watch the MP4, and can add, process, change and delete
 **Practice** logs. The server limits a visitor to `UPLOAD_LIMIT_PER_HOUR` uploads per hour from one address (default 20; 0 = no limit).
 
-**Admins** press **Admin** at the top right of any page, which opens `/login`: Cloudflare Access mails a one-time PIN, and an address that is
+**Admins** press **Admin** at the top right of any page, which opens `/login`: an address Cloudflare Access has signed in that is
 listed in `ADMIN_EMAILS` (comma-separated) becomes an admin; the button then shows the address and **Log out**. Log out ends the app's
 session and the Cloudflare Access one, so the next sign-in asks for a new PIN. An address that gets through Access but is not listed is
 just a visitor. An admin can also change or delete Important logs (and their report, MP4, hoot and console files), promote and demote,

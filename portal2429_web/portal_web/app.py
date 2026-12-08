@@ -2,13 +2,13 @@
 
 Cloudflare Access does the signing in (a one-time code e-mailed to the member's @lacanadaengineeringclub.org address).  This app
 checks Access's signed token itself as well, so a request that did not come through Access (someone on the NAS's network going
-straight to the port) is turned away, and only the allowed e-mail domain (plus any EXTRA_EMAILS) gets the page.
+straight to the port) is turned away.  Who may sign in is decided only by the Access application's policies in the Cloudflare
+dashboard: Cloudflare signs a token for this application (its AUD tag) only after a policy let the person in.
 
 Settings, all from the environment (see .env.example):
     CF_ACCESS_TEAM_DOMAIN   "<team>" of <team>.cloudflareaccess.com
     CF_ACCESS_AUD           the Access application's "Application Audience (AUD) Tag"
-    ALLOWED_DOMAIN          e-mail domain let in (default lacanadaengineeringclub.org)
-    EXTRA_EMAILS            comma-separated addresses let in as well (mentors, parents without a club address)
+    ALLOWED_DOMAIN          the club e-mail domain the Help page tells students to use (default lacanadaengineeringclub.org)
     ADMIN_EMAILS            comma-separated: like mentors, they change or delete anyone's manual or simulator (even when Gear is down)
     LOCAL_MODE=1            no Cloudflare at all: a laptop preview that shows the page to anyone (never on the server)
     LINKS_FILE              the tiles (default: links.json next to this package; a copy on the data volume overrides it)
@@ -47,7 +47,6 @@ class Settings:
         self.team = e.get("CF_ACCESS_TEAM_DOMAIN", "").strip()
         self.aud = e.get("CF_ACCESS_AUD", "").strip()
         self.domain = e.get("ALLOWED_DOMAIN", "lacanadaengineeringclub.org").strip().lower().lstrip("@")
-        self.extra = {x.strip().lower() for x in e.get("EXTRA_EMAILS", "").split(",") if x.strip()}
         self.admins = {x.strip().lower() for x in e.get("ADMIN_EMAILS", "").split(",") if x.strip()}
         self.local = e.get("LOCAL_MODE", "") == "1"
         self.links_file = Path(e.get("LINKS_FILE") or HERE / "links.json")
@@ -89,7 +88,7 @@ class Identity:
         return claims.get("email") or ""
 
     def allowed(self, email: str) -> bool:
-        return bool(email) and (email.endswith("@" + self.s.domain) or email in self.s.extra)
+        return bool(email)                                    # Cloudflare's policy already decided; a genuine token is the proof
 
 
 def load_links(settings: Settings) -> list[dict]:
@@ -538,8 +537,7 @@ you made, with a short note on what it shows.</p>
     def index(request: Request):
         email, ok = visitor(request)
         if not ok:
-            msg = (f"<b>{html.escape(email)}</b> is signed in, but only <b>@{html.escape(s.domain)}</b> addresses can use the team sites. "
-                   if email else "This page has to be opened through <b>team.frc2429.org</b>, which asks for your club e-mail. ")
+            msg = "This page has to be opened through <b>team.frc2429.org</b>, which asks for your club e-mail. "
             return page("Team2429", f"""<main class="narrow"><section class="card"><h1>Not signed in</h1><p>{msg}</p>
 <p><a class="btn" href="/cdn-cgi/access/logout">Sign in with another address</a> &nbsp; <a href="/help">How to sign in</a></p></section></main>""", 403)
         def tiles_of(items):

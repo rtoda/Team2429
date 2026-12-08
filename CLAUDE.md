@@ -51,7 +51,9 @@ scp /tmp/team2429.tgz <user>@<server>:/tmp/  # then on the server: sudo tar -xzf
 - **Data:** one SQLite file per app (Gear: `gear.db`, `skills.db`, `pit.db`, `make.db`), created and upgraded by the app on start: add a
   column in the store's upgrade step, never require a manual migration. New tables of Skill2429 / Pit2429 / Make2429 go in their own
   database, so a problem there cannot touch the inventory.
-- **Sign-in:** every app checks Cloudflare Access's signed token itself (`cf_access.py` in Gear and Scout, `auth.py` in Scope,
+- **Sign-in:** one Cloudflare Access application, the portal's (`team`), covers all four sites, and its policies alone decide who
+  gets in: the apps never keep their own allow-list of e-mails (no `EXTRA_EMAILS`), so a new site joins that application rather than
+  getting one of its own. Every app checks Cloudflare Access's signed token itself (`cf_access.py` in Gear and Scout, `auth.py` in Scope,
   the portal's `app.py`); admins are `ADMIN_EMAILS`. Gear's routes get the person from `level_of(request)` and `who(request)`.
   Shared codes (`TEAM_CODE`, `ADMIN_CODE`, `SCOUT_CODE`) are only for running without Cloudflare.
 - **Copied files:** `cf_access.py` (Gear, Scout), `roster.py` (portal, Scout, Scope) and `backup.py` (all four: the streamed

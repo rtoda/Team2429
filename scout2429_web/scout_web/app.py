@@ -91,7 +91,7 @@ def create_app(settings: Settings | None = None, http=None, verifier=None, roste
         # behind the Cloudflare Tunnel every request arrives from cloudflared; Cloudflare names the real visitor in this header
         return request.headers.get("Cf-Connecting-IP") or (request.client.host if request.client else "?")
 
-    access = Access(s.cf_team_domain, s.cf_aud, s.allowed_domain, s.extra_emails, s.admin_emails, verifier)
+    access = Access(s.cf_team_domain, s.cf_aud, s.admin_emails, verifier)
     names = roster or Roster(s.roster_url, s.roster_key)
 
     def email_of(request: Request) -> str:
@@ -108,7 +108,7 @@ def create_app(settings: Settings | None = None, http=None, verifier=None, roste
         return ""
 
     def need(request: Request, level: str) -> None:
-        """With Cloudflare sign-in (s.sso): the signed-in e-mail decides (ADMIN_EMAILS are admins, the club domain and EXTRA_EMAILS
+        """With Cloudflare sign-in (s.sso): the signed-in e-mail decides (ADMIN_EMAILS are admins, anyone else Cloudflare lets in
         scouts); ADMIN_CODE then only lets the GPU worker in, which talks to the site inside the server, not through Cloudflare.
         Without it, the codes are the only lock on the public internet, so guessing is throttled: 10 wrong codes from one address
         in 10 minutes and that address is refused (429) until the oldest miss is 10 minutes old."""

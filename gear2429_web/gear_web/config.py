@@ -34,8 +34,6 @@ class Settings:
     # Cloudflare Access sign-in (the team portal's e-mailed code): with both set, the signed-in e-mail decides, and people need no code
     cf_team_domain: str = ""         # "<team>" of <team>.cloudflareaccess.com
     cf_aud: str = ""                 # the Access application's AUD tag
-    allowed_domain: str = "lacanadaengineeringclub.org"
-    extra_emails: str = ""           # comma-separated: let in without a club address (mentors, parents)
     admin_emails: str = ""           # comma-separated: admins
     skill_mentor_emails: str = ""    # comma-separated: may sign off skills in Skill2429 without being a Gear admin
     roster_key: str = ""             # shared with the portal, Scout and Scope: lets them read the team's names (GET /roster.json)
@@ -80,8 +78,6 @@ class Settings:
             allow_no_auth=_env("ALLOW_NO_AUTH") == "1",
             cf_team_domain=_env("CF_ACCESS_TEAM_DOMAIN"),
             cf_aud=_env("CF_ACCESS_AUD"),
-            allowed_domain=_env("ALLOWED_DOMAIN", "lacanadaengineeringclub.org"),
-            extra_emails=_env("EXTRA_EMAILS"),
             admin_emails=_env("ADMIN_EMAILS"),
             skill_mentor_emails=_env("SKILL_MENTOR_EMAILS"),
             roster_key=_env("ROSTER_KEY"),

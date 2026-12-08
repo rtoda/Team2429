@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from portal_web.app import Settings, create_app  # noqa: E402
 
-ENV = {"CF_ACCESS_TEAM_DOMAIN": "team", "CF_ACCESS_AUD": "aud", "EXTRA_EMAILS": "Coach@Example.com"}
+ENV = {"CF_ACCESS_TEAM_DOMAIN": "team", "CF_ACCESS_AUD": "aud"}
 
 
 def client(env=ENV):
@@ -31,13 +31,13 @@ def test_club_member_sees_every_tile():
     assert "student@lacanadaengineeringclub.org" in r.text and "Sign out" in r.text
 
 
-def test_extra_email_is_let_in():
+def test_anyone_cloudflare_vouches_for_is_let_in():
+    # who may sign in is the Access policy's call (a mentor's own address is on it); the app only checks the token is genuine
     assert get(client(), "/", "coach@example.com").status_code == 200
 
 
-@pytest.mark.parametrize("email", [None, "bad", "someone@gmail.com", "x@lacanadaengineeringclub.org.evil.com",
-                                   "x@notlacanadaengineeringclub.org"])
-def test_everyone_else_is_turned_away(email):
+@pytest.mark.parametrize("email", [None, "bad"])
+def test_no_genuine_token_is_turned_away(email):
     c = client()
     r = get(c, "/", email)
     assert r.status_code == 403 and "Scope2429" not in r.text
