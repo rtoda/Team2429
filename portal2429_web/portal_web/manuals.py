@@ -1,11 +1,15 @@
-"""The team's manual shelf: tool and gear manuals (PDFs, photos, tutorial videos) that members add by drag and drop, each with a short note.
+"""The team's manual shelf: tool and gear manuals (PDFs, photos, tutorial videos, slides...) that members add by drag and drop.  Each
+item has a title, one category (CATEGORIES) and a short note, and holds any number of files (a manual, its video, its slides).
 
 Everything lives in one folder, so it can be backed up by copying it (or with the mentors' Export button) and rebuilt by unpacking
 the export into the same place:
 
-    <root>/files/<id>/<the file>        what was uploaded (the name is made safe; the name people see is in the .json)
-    <root>/meta/<id>.json               its note, who added it, when, size and checksum
+    <root>/files/<id>/<a file>          what was uploaded (names made safe; the names people see are in the .json)
+    <root>/meta/<id>.json               the item: title, category, note, who added it, when, and its files (name, size, checksum)
     <root>/tmp/                         uploads still arriving, and exports being made
+
+The Sim Playground (sims.py) uses the plain one-file shelf, Manuals; the manuals use ManualShelf, which holds several files per item.
+An older one-file manual (meta with "file", no "files") is turned into a one-file item in "Other" the first time it is read.
 
 Only a few kinds of file are taken, each checked by its first bytes, and each is sent back with the type its extension says (never what the
 uploader claimed): this is a shelf for the team's own people, but a file that runs script in the page must never be served from here.
@@ -42,7 +46,16 @@ SIGNATURES = {"pdf": (b"%PDF",), "png": (b"\x89PNG",), "jpg": (b"\xff\xd8\xff",)
               "webm": (b"\x1aE\xdf\xa3",), "zip": (_ZIP,), "docx": (_ZIP,), "xlsx": (_ZIP,), "pptx": (_ZIP,),
               "doc": (_OLE,), "xls": (_OLE,), "ppt": (_OLE,)}
 ID_RE = re.compile(r"^[0-9a-f]{12}$")
+FID_RE = re.compile(r"^[0-9a-f]{8}$")
 NOTE_MAX = 300
+TITLE_MAX = 120
+# The shelf's categories, in the order the page shows them: the trees of Skill2429's starter set (gear2429_web/gear_web/seed/
+# skill_trees_2429.json), so a manual sits where its skills are learned, plus Other.  A copy, fixed on purpose: change it here (an item
+# whose category is no longer in the list is shown under "Other" until someone files it again).  The game manual goes in Competition.
+CATEGORIES = ["Safety", "Build", "Design", "Electrical", "Programming", "Competition", "Team", "Other"]
+# Earlier category names, and the tree each moved to: an item filed under one is moved the first time it is read.
+RENAMED = {"Game & Rules": "Competition", "Shop Tools & Machines": "Build", "Mechanical & Parts": "Build", "Electrical & Controls": "Electrical",
+           "Software & Programming": "Programming", "CAD & Design": "Design", "Competition & Pit": "Competition", "Team & Training": "Team"}
 
 
 class Duplicate(Exception):
@@ -63,6 +76,16 @@ def clean_name(raw: str) -> str:
 
 def clean_note(raw: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[\x00-\x1f\x7f]", " ", unquote(raw or ""))).strip()[:NOTE_MAX]
+
+
+def clean_title(raw: str) -> str:
+    return clean_note(raw)[:TITLE_MAX]
+
+
+def title_from(name: str) -> str:
+    """A title for an item made from a file's name: the name without its extension, _ and - read as spaces."""
+    stem = name.rsplit(".", 1)[0] if "." in name else name
+    return clean_title(re.sub(r"[_]+", " ", stem)) or "Manual"
 
 
 def ext_of(name: str) -> str:
@@ -86,8 +109,8 @@ def stored_name(name: str) -> str:
 
 EXPORT_README = """Team2429 manuals: an export made {when}
 
-files/<id>/<name>   every manual, as uploaded
-meta/<id>.json      its note, who added it, when, its name as people see it, size and checksum
+files/<id>/<name>   every file, as uploaded (an item's files share its folder)
+meta/<id>.json      the item: title, category, note, who added it, when, and its files (name as people see it, size, checksum)
 index.json          all the .json files in one list, to read
 
 To rebuild the site's shelf: unpack this zip into the manuals folder of the portal's data folder (the folder that holds files/ and meta/;
@@ -194,19 +217,24 @@ class Manuals:
             shutil.rmtree(self.files / mid, ignore_errors=True)
             return True
 
+    def parts(self, items: list[dict] | None = None):
+        """(path inside a backup, file on disk) for everything on the shelf, as its folder holds it: files/<id>/..., meta/<id>.json."""
+        for m in self.all() if items is None else items:
+            p = self.path(m)
+            if p.is_file():
+                yield f"files/{m['id']}/{m['file']}", p
+                yield f"meta/{m['id']}.json", self.meta_dir / f"{m['id']}.json"
+
     def export_zip(self, readme: str = EXPORT_README) -> Path:
-        """Every manual and its details in one zip (in tmp/: the caller deletes it once sent).  Stored, not compressed: PDFs and videos
+        """Every item and its details in one zip (in tmp/: the caller deletes it once sent).  Stored, not compressed: PDFs and videos
         are compressed already."""
         dest = self.new_tmp(".zip")
         items = self.all()
         with zipfile.ZipFile(dest, "w", zipfile.ZIP_STORED, allowZip64=True) as z:
             z.writestr("README.txt", readme.format(when=time.strftime("%Y-%m-%d %H:%M")))
             z.writestr("index.json", json.dumps(items, indent=1, ensure_ascii=False))
-            for m in items:
-                p = self.path(m)
-                if p.is_file():
-                    z.write(p, f"files/{m['id']}/{m['file']}")
-                    z.write(self.meta_dir / f"{m['id']}.json", f"meta/{m['id']}.json")
+            for arc, p in self.parts(items):
+                z.write(p, arc)
         return dest
 
     def sweep_tmp(self, older_than: float = 86400.0) -> None:
@@ -217,3 +245,129 @@ class Manuals:
                     p.unlink()
             except OSError:
                 pass
+
+
+class ManualShelf(Manuals):
+    """The manuals: items with a title, a category and a note, each holding one or more files (files/<id>/ holds them all)."""
+
+    def __init__(self, root, max_bytes: int = 100 * 1024 * 1024, min_free: int = 1_000_000_000) -> None:
+        super().__init__(root, max_bytes, min_free, TYPES)
+        self._lock = threading.RLock()                       # all() may write (an upgrade) while add() holds the lock
+
+    # ---- reading (and upgrading an older one-file manual the first time it is read)
+    def _read(self, p: Path) -> dict | None:
+        try:
+            m = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        if not isinstance(m, dict) or not ID_RE.match(str(m.get("id", ""))) or p.stem != m["id"]:
+            return None
+        if "files" not in m and m.get("file"):                # an older one-file manual: the same file, now an item of one
+            f = {"fid": secrets.token_hex(4), "name": m.get("name") or m["file"], "file": m["file"], "size": m.get("size", 0),
+                 "sha256": m.get("sha256", ""), "kind": m.get("kind", ""), "by": m.get("by", ""), "at": m.get("at", 0)}
+            m = {"id": m["id"], "title": title_from(f["name"]), "category": "Other", "note": m.get("note", ""), "by": m.get("by", ""),
+                 "at": m.get("at", 0), "files": [f]}
+            with self._lock:
+                self._write_meta(m)
+        if m.get("category") in RENAMED:                      # filed under an earlier category name: now its Skill2429 tree
+            m["category"] = RENAMED[m["category"]]
+            with self._lock:
+                self._write_meta(m)
+        if not isinstance(m.get("files"), list):
+            return None
+        m["files"] = [f for f in m["files"] if isinstance(f, dict) and FID_RE.match(str(f.get("fid", ""))) and f.get("file")]
+        return m
+
+    def all(self) -> list[dict]:
+        out = [m for p in (self.meta_dir.glob("*.json") if self.meta_dir.is_dir() else []) if (m := self._read(p))]
+        return sorted(out, key=lambda m: m.get("at", 0), reverse=True)
+
+    def get(self, mid: str) -> dict | None:
+        if not ID_RE.match(mid or ""):
+            return None
+        p = self.meta_dir / f"{mid}.json"
+        return self._read(p) if p.is_file() else None
+
+    @staticmethod
+    def file_of(m: dict, fid: str) -> dict | None:
+        return next((f for f in m["files"] if f["fid"] == fid), None) if FID_RE.match(fid or "") else None
+
+    def path(self, m: dict, f: dict | None = None) -> Path:
+        return self.files / m["id"] / (f or m["files"][0])["file"]
+
+    def parts(self, items: list[dict] | None = None):
+        for m in self.all() if items is None else items:
+            for f in m["files"]:
+                p = self.path(m, f)
+                if p.is_file():
+                    yield f"files/{m['id']}/{f['file']}", p
+            yield f"meta/{m['id']}.json", self.meta_dir / f"{m['id']}.json"
+
+    # ---- writing
+    def _check_duplicate(self, sha: str) -> None:
+        for m in self.all():
+            for f in m["files"]:
+                if f.get("sha256") == sha:
+                    raise Duplicate({"name": f["name"], "title": m.get("title", "")})
+
+    def _place(self, mid: str, tmp: Path, name: str, who: str, size: int, sha: str) -> dict:
+        d = self.files / mid
+        d.mkdir(parents=True, exist_ok=True)
+        fname, n = stored_name(name), 2
+        while (d / fname).exists():                          # two files of one item with the same name: the second gets -2, -3...
+            stem, dot, ext = stored_name(name).rpartition(".")
+            fname = f"{stem}-{n}.{ext}" if dot else f"{ext}-{n}"
+            n += 1
+        os.replace(tmp, d / fname)
+        return {"fid": secrets.token_hex(4), "name": name, "file": fname, "size": size, "sha256": sha, "kind": self.types[ext_of(name)][2],
+                "by": who, "at": time.time()}
+
+    def new_item(self, tmp: Path, name: str, who: str, size: int, sha: str, title: str, category: str, note: str) -> dict:
+        """A new item, made with its first file (a finished upload in tmp/)."""
+        with self._lock:
+            self._check_duplicate(sha)
+            mid = secrets.token_hex(6)
+            m = {"id": mid, "title": title or title_from(name), "category": category, "note": note, "by": who, "at": time.time(),
+                 "files": [self._place(mid, tmp, name, who, size, sha)]}
+            self._write_meta(m)
+            return m
+
+    def add_file(self, mid: str, tmp: Path, name: str, who: str, size: int, sha: str) -> dict | None:
+        with self._lock:
+            m = self.get(mid)
+            if not m:
+                return None
+            self._check_duplicate(sha)
+            m["files"].append(self._place(mid, tmp, name, who, size, sha))
+            self._write_meta(m)
+            return m
+
+    def update(self, mid: str, **changes) -> dict | None:
+        """Change an item's title, category or note (only the ones given)."""
+        with self._lock:
+            m = self.get(mid)
+            if m:
+                m.update({k: v for k, v in changes.items() if k in ("title", "category", "note") and v is not None})
+                self._write_meta(m)
+            return m
+
+    def delete_file(self, mid: str, fid: str) -> dict | None:
+        """Take one file off an item.  The item goes too when it was its last file; returns what is left (None: nothing)."""
+        with self._lock:
+            m = self.get(mid)
+            f = self.file_of(m, fid) if m else None
+            if not f:
+                return None
+            if len(m["files"]) == 1:
+                self.delete(mid)
+                return None
+            (self.files / mid / f["file"]).unlink(missing_ok=True)
+            m["files"] = [x for x in m["files"] if x["fid"] != fid]
+            self._write_meta(m)
+            return m
+
+    def set_note(self, mid: str, note: str) -> dict | None:
+        return self.update(mid, note=note)
+
+    def add(self, *args, **kwargs):
+        raise NotImplementedError("ManualShelf: use new_item or add_file")

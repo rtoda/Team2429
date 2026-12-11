@@ -59,14 +59,11 @@ def _why(e: Exception) -> str:
 
 
 def shelf_entries(shelf, folder: str):
-    """A Manuals shelf (manuals or simulators) as its folder holds it: files/<id>/<name>, meta/<id>.json, and index.json."""
+    """A shelf (manuals or simulators) as its folder holds it: files/<id>/<name>, meta/<id>.json, and index.json."""
     items = shelf.all()
     yield f"{folder}/index.json", json.dumps(items, indent=1, ensure_ascii=False)
-    for m in items:
-        p = shelf.path(m)
-        if p.is_file():
-            yield f"{folder}/files/{m['id']}/{m['file']}", p
-            yield f"{folder}/meta/{m['id']}.json", shelf.meta_dir / f"{m['id']}.json"
+    for arc, p in shelf.parts(items):
+        yield f"{folder}/{arc}", p
 
 
 def describe_zip(path: Path, tmp: Path) -> dict:

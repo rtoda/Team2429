@@ -32,7 +32,7 @@ is published to the server itself only, for health checks).
 
 The front door, and the one place to move between sites: each site's top row lists only its own pages, with a **← Team2429**
 button back to the portal. It shows one tile per site (the list is
-[`portal_web/links.json`](portal2429_web/portal_web/links.json)), the team roster, a shelf of manuals and the Sim Playground (simulators the team built, each a web page with a note, run in a
+[`portal_web/links.json`](portal2429_web/portal_web/links.json)), the team roster, a shelf of manuals (by category, several files per item) and the Sim Playground (simulators the team built, each a web page with a note, run in a
 sandbox). Its `/help` page explains signing in and what each site is for, and plays a short intro video. `/help` is open
 without a sign-in, so that a new student who cannot sign in yet can read it.
 

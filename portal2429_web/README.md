@@ -72,22 +72,42 @@ Skill2429, Pit2429 and Make2429 are tiles of their own, though all three are ser
 
 ## Manuals (`/manuals`)
 
-A shelf of tool and gear manuals. Anyone signed in drops files on the box (or presses **choose files**), types a short note, and the
-files are listed below with who added them and when; click a name to read it (PDFs, videos and photos open in the browser) or press
-**Download**. Whoever added a manual, and any mentor, can edit its note or delete it. A mentor also sees **Export everything (zip)**.
+A shelf of manuals for the team's tools, parts and gear, **by category**. Each **item** has a title, one category, a short note, and
+any number of files: the manual, its tutorial video, its slides, a text file of settings.
+
+- **Finding one:** the shelf is a tree at the top of the page. Each category is a colored row with its count, closed until tapped
+  (**Open all** / **Close all** do every row); inside, one line per item (its title and the kinds of file it holds), A to Z. Tapping an
+  item opens it: its note, its files (click one to read it; PDFs, videos and photos open in the browser) with **Download**, and who
+  added it when. The search box (title, note, file names, who added it) opens every category with a match. Links can be shared:
+  `/manuals?q=bandsaw` opens the page searched, `/manuals#m-<id>` opens that item.
+- **Adding:** below the shelf, anyone signed in fills in the title, picks a category, types a note and drops the files on the box (or
+  presses **choose files**): all the files dropped together become one item (no title: the first file's name), which then shows open
+  in the tree.
+- **Changing:** inside an opened item, whoever added it and any mentor see **Add files**, **Edit** (title, category, note),
+  **Delete**, and a **×** on each file (removing the last file deletes the item); nobody else sees these buttons. A mentor also sees
+  **Export everything (zip)** at the bottom.
+- **Categories:** the trees of Skill2429 (Safety, Build, Design, Electrical, Programming, Competition, Team), so a manual sits where
+  its skills are learned, plus Other; the game manual and rules go in Competition. They are a fixed copy of Skill2429's starter trees
+  (`CATEGORIES` in `portal_web/manuals.py`; change them there): editing the trees in Skill2429 does not change the shelf. Their colors
+  are `COLORS` in `static/manuals.js` (a category missing there is grey). An item filed under an earlier category name (Shop Tools &
+  Machines, Game & Rules...) moves to its tree the first time it is read (`RENAMED`); one under a name nobody knows shows under Other
+  until someone files it again.
+- **Older manuals:** a manual from before items held several files (one file per entry) becomes a one-file item in **Other**, titled
+  after its file, the first time the app reads it (on start, or after unpacking an old export); its old link still opens its file.
 
 - **Kinds taken:** pdf, mp4/m4v/mov/webm, png/jpg/gif/webp, txt, csv, md, doc(x), xls(x), ppt(x), zip. Each is checked by its first
   bytes and sent back as the type its extension says, never as the uploader claimed; nothing that can run script in the page (html,
-  svg, js) is taken. The same file twice is refused ("already on the shelf as ...").
+  svg, js) is taken. The same file twice is refused, in any item ("already here as ... in ...").
 - **Size:** `MANUALS_MAX_MB` (default 100). Cloudflare refuses uploads over 100 MB on its free plan, so a bigger number only works over
   Tailscale. An upload is written to disk as it arrives, so a big video never sits in memory. `MIN_FREE_GB` (default 1) stops uploads
   when the disk is nearly full.
 - **Where it lives:** the folder `MANUALS_PATH` in `.env`, mounted as `/data` in the container; the shelf is its `manuals/` folder:
-  `files/<id>/<file>` and `meta/<id>.json` (note, who, when, checksum). **Make that folder a dataset that user 1000 can write to
+  `files/<id>/<file>` (an item's files share its folder) and `meta/<id>.json` (title, category, note, who, when, and each file's
+  name, size and checksum). **Make that folder a dataset that user 1000 can write to
   before the first start**, or Docker creates it owned by root and every upload fails with 500.
 - **Mentors:** "mentor" is whoever Gear2429's roster says is one (the same list as the roster page), checked by asking Gear, plus
   anyone in `ADMIN_EMAILS` (who keep these rights even when Gear cannot be reached).
-  **Export everything** downloads one zip: every file, its `.json` and an `index.json`, with a README inside. To rebuild the shelf,
+  **Export everything** downloads one zip: every item's files, its `.json` and an `index.json`, with a README inside. To rebuild the shelf,
   unpack the zip into the `manuals/` folder of the data folder; nothing needs restarting. Snapshotting the `MANUALS_PATH` dataset
   does the same job.
 

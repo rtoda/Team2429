@@ -51,7 +51,7 @@ dl { margin: 0; } dt { font-weight: 700; margin-top: 10px; } dt:first-child { ma
 .bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
 .bar input { flex: 1 1 220px; }
 input, button { font: inherit; color: inherit; }
-input, select { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+input, select { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; }
 button { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 .scroll { overflow-x: auto; }
@@ -81,6 +81,41 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
 .upline { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 14px; flex-wrap: wrap; }
 .upline progress { flex: 0 1 160px; } .upline.err .msg { color: #d1242f; }
 .nowrap { white-space: nowrap; }
+.addform { padding: 0 0 12px; }
+.addform .hint2 { color: var(--dim); }
+/* the manuals' tree: a colored row per category (--c, from manuals.js), a line per item inside, an item opens to its files */
+.treebar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.treebar input { flex: 1 1 220px; }
+.tree { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.mcat { border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: 10px; }
+.mcat > summary { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; list-style: none; }
+.mcat > summary::-webkit-details-marker, .mitem > summary::-webkit-details-marker { display: none; }
+.mcat > summary::before, .mitem > summary::before { content: "\25B8"; color: var(--dim); transition: transform .15s; }
+.mcat[open] > summary::before, .mitem[open] > summary::before { transform: rotate(90deg); }
+.cattag { background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+       border-radius: 999px; padding: 2px 10px; font-size: 14px; font-weight: 600; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cattag { color: color-mix(in srgb, var(--c) 60%, #fff); } }
+:root[data-theme="dark"] .cattag { color: color-mix(in srgb, var(--c) 60%, #fff); }
+.mcat .count { color: var(--dim); font-size: 13px; margin-left: auto; }
+.mitems { display: flex; flex-direction: column; padding: 0 10px 10px 26px; gap: 2px; }
+.mitem { border-radius: 8px; min-width: 0; }
+.mitem[open] { background: color-mix(in srgb, var(--c) 7%, transparent); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); }
+.mitem > summary { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 7px 8px; cursor: pointer; list-style: none; border-radius: 8px; }
+.mitem > summary:hover { background: color-mix(in srgb, var(--c) 9%, transparent); }
+.mitem .mtitle { font-weight: 600; overflow-wrap: anywhere; }
+.mitem > summary .role { font-size: 12px; }
+.mbody { display: flex; flex-direction: column; gap: 6px; padding: 2px 12px 12px 26px; }
+.mitem .mnote { margin: 0; font-size: 14px; }
+.mitem .role { margin: 0; }
+.mfiles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.mfiles li { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 14px; }
+.mfiles .fname { flex: 1 1 auto; overflow-wrap: anywhere; min-width: 0; }
+.mfiles .fend { margin-left: auto; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.mfiles .out { margin-left: 0; font-size: 13px; }
+.mfiles .x { padding: 0 7px; line-height: 1.4; }
+.kind { font-size: 11px; font-weight: 600; color: var(--dim); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+.mact { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn.small { padding: 5px 10px; font-size: 13px; cursor: pointer; }
 /* the Sim Playground: a card per simulator */
 .sims { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .sim { border: 1px solid var(--line); border-top: 4px solid #d6336c; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }

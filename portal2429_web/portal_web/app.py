@@ -25,14 +25,16 @@ import json
 import os
 import time
 from pathlib import Path
+from urllib.parse import unquote
 
 from fastapi import Body, FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
 from starlette.background import BackgroundTask
 
 from . import everything
 from .backup import source_files, stream_zip
-from .manuals import NOTE_MAX, TYPES, Duplicate, Manuals, StorageFull, clean_name, clean_note, ext_of, signature_ok
+from .manuals import (CATEGORIES, NOTE_MAX, TITLE_MAX, TYPES, Duplicate, Manuals, ManualShelf, StorageFull, clean_name, clean_note,
+                      clean_title, ext_of, signature_ok)
 from .roster import Roster
 from .sims import EXPORT_README as SIMS_README
 from .sims import SANDBOX, SIM_NOTE_NEEDED, SIM_TYPES, looks_like_html, title_of
@@ -103,7 +105,7 @@ def load_links(settings: Settings) -> list[dict]:
 # could leave out).
 BUILTIN_TILES = [
     {"name": "Team Roster", "url": "/roster", "color": "#c0392b", "desc": "Who is on the team, and how to reach them"},
-    {"name": "Manuals", "url": "/manuals", "color": "#0e9aa7", "desc": "Tool and gear manuals, with notes"},
+    {"name": "Manuals", "url": "/manuals", "color": "#0e9aa7", "desc": "Manuals for tools, parts and gear, by category"},
     {"name": "Sim Playground", "url": "/sims", "color": "#d6336c", "desc": "Simulators the team built: try them in your browser"},
 ]
 
@@ -141,8 +143,8 @@ APP_NOTES = [   # the Help page's "what each site is for"; the tiles themselves 
      "https://gear.frc2429.org/make#help"),
     ("Team Roster", "#c0392b", "/roster", "Everyone on the team: student leaders, students and mentors, with a team e-mail and Slack name. "
      "Add your own Slack name so teammates can reach you.", ""),
-    ("Manuals", "#0e9aa7", "/manuals", "A shelf of tool and gear manuals: drop in a PDF, a photo or a tutorial video, add a short note, "
-     "and everyone on the team can find it.", ""),
+    ("Manuals", "#0e9aa7", "/manuals", "A shelf of manuals for tools, parts and gear, by category: give it a title, drop in the PDF, its "
+     "video and its slides together, add a short note, and everyone on the team can find it.", ""),
     ("Sim Playground", "#d6336c", "/sims", "Simulators the team has built (a robot arm, a shooter, a drivetrain...), each one web page with a "
      "note on what it shows. Open one to try it, or drop in one you made.", ""),
 ]
@@ -253,9 +255,11 @@ def create_app(settings: Settings | None = None, verifier=None, roster: Roster |
     def roster_add(request: Request, body: dict = Body(...)):
         return relay(names.call("POST", "/roster/add", member(request), {k: v for k, v in body.items() if k != "phone"}))
 
-    # ---- the manuals shelf: files and notes kept on the server's data volume (manuals.py); anyone signed in may add and read, the person who
-    # added a manual (or a mentor) may change or delete it, and mentors export the whole shelf
-    shelf = Manuals(s.data_dir / "manuals", s.manuals_max_mb * 1024 * 1024, int(s.min_free_gb * 1e9))
+    # ---- the manuals shelf: items kept on the server's data volume (manuals.py), each with a title, one category, a note and any number of
+    # files; anyone signed in may add and read, the person who added an item (or a mentor) may change it, add or remove its files or
+    # delete it, and mentors export the whole shelf
+    shelf = ManualShelf(s.data_dir / "manuals", s.manuals_max_mb * 1024 * 1024, int(s.min_free_gb * 1e9))
+    shelf.all()                                                      # turns older one-file manuals into items now, not on the first visit
     mentors: dict[str, tuple[float, bool]] = {}
 
     def shelf_user(request: Request) -> str:
@@ -272,10 +276,20 @@ def create_app(settings: Settings | None = None, verifier=None, roster: Roster |
             mentors[email] = (time.time(), ok)
         return ok
 
-    def public_manual(m: dict, email: str, mentor: bool) -> dict:
+    def public_entry(m: dict, email: str, mentor: bool) -> dict:
+        """A one-file shelf entry (a simulator) as a page shows it."""
         return {"id": m["id"], "name": m["name"], "note": m.get("note", ""), "kind": m.get("kind", ""), "size": m.get("size", 0),
                 "at": m.get("at", 0), "by": m.get("by", ""), "by_name": names.name(m["by"]) if "@" in m.get("by", "") else m.get("by", ""),
-                "url": f"/manuals/file/{m['id']}", "can_edit": mentor or m.get("by") == email}
+                "can_edit": mentor or m.get("by") == email}
+
+    def public_manual(m: dict, email: str, mentor: bool) -> dict:
+        """A manuals item as the page shows it: its details and its files, each with its own link."""
+        by = m.get("by", "")
+        files = [{"fid": f["fid"], "name": f["name"], "kind": f.get("kind", ""), "size": f.get("size", 0), "at": f.get("at", 0),
+                  "url": f"/manuals/file/{m['id']}/{f['fid']}"} for f in m["files"]]
+        return {"id": m["id"], "title": m.get("title", ""), "category": m["category"] if m.get("category") in CATEGORIES else "Other",
+                "note": m.get("note", ""), "at": m.get("at", 0), "by": by, "by_name": names.name(by) if "@" in by else by,
+                "size": sum(f["size"] for f in files), "files": files, "can_edit": mentor or by == email}
 
     @app.get("/manuals", include_in_schema=False)
     def manuals_page(request: Request):
@@ -284,7 +298,8 @@ def create_app(settings: Settings | None = None, verifier=None, roster: Roster |
             return index(request)
         return page("Team2429 manuals", f"""<header><a class="home" href="/"><img src="/static/blockhead-64.png" alt="" width="36" height="36">
 <span class="brand">Team<b>2429</b></span></a><a class="portal" href="/" title="Back to the portal: all the team sites">&larr; Team2429</a><span class="who"><b>{html.escape(names.name(email))}</b> · {html.escape(email)}<a class="out" href="/">All sites</a><a class="out" href="/help">Help</a></span></header>
-<main><h1>Manuals</h1><p class="lead">Manuals for our tools and gear, kept in one place. Add the ones you find, with a note on what they are for.</p>
+<main><h1>Manuals</h1><p class="lead">Manuals for our tools, parts and gear, kept in one place by category. An item can hold several files: the
+manual, its video, its slides. Add the ones you find, with a note on what they are for.</p>
 <div id="manuals"><p class="dim">Loading&hellip;</p></div></main>
 <script src="/static/manuals.js"></script>""")
 
@@ -293,15 +308,17 @@ def create_app(settings: Settings | None = None, verifier=None, roster: Roster |
         email = shelf_user(request)
         mentor = is_mentor(email)
         shelf.sweep_tmp()
-        return JSONResponse({"me": {"email": email, "mentor": mentor}, "max_mb": s.manuals_max_mb, "note_max": NOTE_MAX, "types": sorted(TYPES),
+        return JSONResponse({"me": {"email": email, "mentor": mentor}, "max_mb": s.manuals_max_mb, "note_max": NOTE_MAX, "title_max": TITLE_MAX,
+                             "types": sorted(TYPES), "categories": CATEGORIES,
                              "items": [public_manual(m, email, mentor) for m in shelf.all()]}, headers={"Cache-Control": "no-store"})
 
     async def receive(request: Request, box: Manuals, max_mb: int, looks_right, extra=None, note_needed: str = "",
-                      duplicates_ok: bool = False) -> tuple[str, dict]:
+                      duplicates_ok: bool = False, store=None) -> tuple[str, dict]:
         """An upload onto a shelf.  The file is the request's body (not a form: a big video is written to disk as it arrives, never held in
         memory); its name and note travel in the X-Filename and X-Note headers, percent-encoded.  looks_right(ext, first 64 KB) checks it
         is what its extension says; extra(path) gives more details to keep; note_needed: refuse it without a note, saying this;
-        duplicates_ok: keep a second copy of the same bytes instead of refusing it."""
+        duplicates_ok: keep a second copy of the same bytes instead of refusing it; store(tmp, name, note, email, size, sha): put the
+        finished upload on the shelf another way (the manuals' items), instead of box.add."""
         email = shelf_user(request)
         name = clean_name(request.headers.get("x-filename", ""))
         ext = ext_of(name)
@@ -337,16 +354,34 @@ def create_app(settings: Settings | None = None, verifier=None, roster: Roster |
             if not looks_right(ext, head):
                 raise HTTPException(415, f"that is not really a .{ext} file")
             try:
-                m = box.add(tmp, name, note, email, size, sha.hexdigest(), extra(tmp) if extra else None, allow_duplicate=duplicates_ok)
+                if store:
+                    m = store(tmp, name, note, email, size, sha.hexdigest())
+                else:
+                    m = box.add(tmp, name, note, email, size, sha.hexdigest(), extra(tmp) if extra else None, allow_duplicate=duplicates_ok)
             except Duplicate as d:
-                raise HTTPException(409, f"already here as \"{d.existing['name']}\"")
+                where = f" in \"{d.existing['title']}\"" if d.existing.get("title") else ""
+                raise HTTPException(409, f"already here as \"{d.existing['name']}\"{where}")
         finally:
             tmp.unlink(missing_ok=True)
         return email, m
 
+    def a_category(raw: str) -> str:
+        """The category asked for: one of CATEGORIES, or "Other" when none is given."""
+        cat = unquote(raw or "").strip() or "Other"
+        if cat not in CATEGORIES:
+            raise HTTPException(400, f"pick a category: {', '.join(CATEGORIES)}")
+        return cat
+
+    def looks_right(ext: str, head: bytes) -> bool:
+        return signature_ok(ext, head[:16])
+
     @app.post("/api/manuals")
     async def manuals_add(request: Request):
-        email, m = await receive(request, shelf, s.manuals_max_mb, lambda ext, head: signature_ok(ext, head[:16]))
+        """A new item, made with its first file (the body).  Title, category and note travel in X-Title, X-Category and X-Note,
+        percent-encoded; no title: the file's name."""
+        title, cat = clean_title(request.headers.get("x-title", "")), a_category(request.headers.get("x-category", ""))
+        email, m = await receive(request, shelf, s.manuals_max_mb, looks_right,
+                                 store=lambda tmp, name, note, who, size, sha: shelf.new_item(tmp, name, who, size, sha, title, cat, note))
         return public_manual(m, email, is_mentor(email))
 
     def own_or_mentor(request: Request, mid: str) -> tuple[str, dict]:
@@ -358,17 +393,45 @@ def create_app(settings: Settings | None = None, verifier=None, roster: Roster |
             raise HTTPException(403, "only whoever added it, or a mentor, can change it")
         return email, m
 
+    @app.post("/api/manuals/{mid}/files")
+    async def manuals_add_file(request: Request, mid: str):
+        """One more file for an item (the body, named in X-Filename)."""
+        own_or_mentor(request, mid)
+        email, m = await receive(request, shelf, s.manuals_max_mb, looks_right,
+                                 store=lambda tmp, name, note, who, size, sha: shelf.add_file(mid, tmp, name, who, size, sha))
+        if not m:
+            raise HTTPException(404, "no such manual")
+        return public_manual(m, email, is_mentor(email))
+
     @app.patch("/api/manuals/{mid}")
-    def manuals_note(request: Request, mid: str, body: dict = Body(...)):
+    def manuals_edit(request: Request, mid: str, body: dict = Body(...)):
+        """Change an item's title, category or note (any of them)."""
         email, m = own_or_mentor(request, mid)
-        m = shelf.set_note(mid, clean_note(str(body.get("note", ""))))
-        return public_manual(m, email, True)
+        changes = {}
+        if "title" in body:
+            changes["title"] = clean_title(str(body.get("title") or ""))
+            if not changes["title"]:
+                raise HTTPException(400, "an item needs a title")
+        if "category" in body:
+            changes["category"] = a_category(str(body.get("category") or ""))
+        if "note" in body:
+            changes["note"] = clean_note(str(body.get("note") or ""))
+        return public_manual(shelf.update(mid, **changes), email, True)
 
     @app.delete("/api/manuals/{mid}")
     def manuals_delete(request: Request, mid: str):
         own_or_mentor(request, mid)
         shelf.delete(mid)
         return {"ok": True}
+
+    @app.delete("/api/manuals/{mid}/files/{fid}")
+    def manuals_delete_file(request: Request, mid: str, fid: str):
+        """Take one file off an item; the item goes too when it was its last file."""
+        email, m = own_or_mentor(request, mid)
+        if not shelf.file_of(m, fid):
+            raise HTTPException(404, "no such file")
+        left = shelf.delete_file(mid, fid)
+        return {"ok": True, "item": public_manual(left, email, True) if left else None}
 
     @app.get("/api/manuals/export.zip")
     def manuals_export(request: Request):
@@ -380,15 +443,25 @@ def create_app(settings: Settings | None = None, verifier=None, roster: Roster |
         return FileResponse(zp, media_type="application/zip", filename=f"team2429_manuals_{stamp}.zip", headers={"Cache-Control": "no-store"},
                             background=BackgroundTask(zp.unlink, missing_ok=True))
 
-    @app.get("/manuals/file/{mid}", include_in_schema=False)
-    def manuals_file(request: Request, mid: str, download: int = 0):
+    @app.get("/manuals/file/{mid}/{fid}", include_in_schema=False)
+    def manuals_file(request: Request, mid: str, fid: str, download: int = 0):
         shelf_user(request)
         m = shelf.get(mid)
-        if not m:
-            raise HTTPException(404, "no such manual")
-        mime, inline, _ = TYPES.get(ext_of(m["name"]), ("application/octet-stream", False, ""))
-        return FileResponse(shelf.path(m), media_type=mime, filename=m["name"], headers={"Cache-Control": "private, max-age=3600"},
+        f = shelf.file_of(m, fid) if m else None
+        if not f or not shelf.path(m, f).is_file():
+            raise HTTPException(404, "no such file")
+        mime, inline, _ = TYPES.get(ext_of(f["name"]), ("application/octet-stream", False, ""))
+        return FileResponse(shelf.path(m, f), media_type=mime, filename=f["name"], headers={"Cache-Control": "private, max-age=3600"},
                             content_disposition_type="inline" if inline and not download else "attachment")
+
+    @app.get("/manuals/file/{mid}", include_in_schema=False)
+    def manuals_file_old_link(request: Request, mid: str, download: int = 0):
+        """A link from before items held several files: the item's first file."""
+        shelf_user(request)
+        m = shelf.get(mid)
+        if not m or not m["files"]:
+            raise HTTPException(404, "no such manual")
+        return RedirectResponse(f"/manuals/file/{mid}/{m['files'][0]['fid']}" + ("?download=1" if download else ""), status_code=307)
 
     # ---- the Sim Playground (sims.py): simulators as standalone HTML pages, each with a note; the manuals shelf's rules, and each one
     # runs in a sandbox of its own (never as part of this site)
@@ -399,7 +472,7 @@ def create_app(settings: Settings | None = None, verifier=None, roster: Roster |
         title = lambda x: x.get("title") or x["name"].rsplit(".", 1)[0]  # noqa: E731
         same = [title(x) for x in (everything if everything is not None else sims.all())
                 if x["id"] != m["id"] and x.get("sha256") and x.get("sha256") == m.get("sha256")]
-        return {**public_manual(m, email, mentor), "title": title(m), "url": f"/sims/run/{m['id']}", "same_as": same}
+        return {**public_entry(m, email, mentor), "title": title(m), "url": f"/sims/run/{m['id']}", "same_as": same}
 
     @app.get("/sims", include_in_schema=False)
     def sims_page(request: Request):
