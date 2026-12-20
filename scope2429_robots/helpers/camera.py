@@ -409,7 +409,9 @@ def from_picture(med, tags, points: dict | None = None):
         while len(img) > MIN_TAGS and max(cam.tags.values()) > limit:
             worst = max(cam.tags, key=cam.tags.get)
             del img[worst], obj[worst]
-            cam = _solve(obj, img, size, cam) or cam
+            cam = _solve(obj, img, size, cam)
+            if cam is None:                          # calibrate() then tries the kept cameras
+                raise RuntimeError(f"the tags were read, but no camera position fits them without tag {worst}")
     notes.append(f"found by their place: {sorted(set(img) - set(good))}")
     return _checked(cam, obj, img, size, notes), {i: read[i] for i in good}
 
