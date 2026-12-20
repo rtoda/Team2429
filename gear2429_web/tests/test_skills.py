@@ -28,6 +28,12 @@ def state(c, who=ANA, name="Ana R"):
     return r.json()
 
 
+def test_the_address_without_the_s_leads_to_the_page(c):
+    r = c.get("/skill?x=1", follow_redirects=False)
+    assert r.status_code in (302, 307) and r.headers["location"] == "/skills?x=1"
+    assert "Skill2429" in c.get("/skill").text
+
+
 def test_page_and_starter_trees(c):
     assert "Skill2429" in c.get("/skills").text
     st = state(c)

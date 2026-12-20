@@ -232,6 +232,11 @@ def create_app(settings: Settings | None = None, verifier=None, pit_fetch=None) 
             html = html.replace(f"/static/{name}\"", f"/static/{name}?v={v}\"")
         return Response(html, media_type="text/html", headers=fresh)
 
+    @app.get("/skill", include_in_schema=False)
+    def skill_typo(request: Request):
+        """A link typed without the s (a student met a 404 there).  Only a safety net: every page and document links to /skills."""
+        return RedirectResponse("/skills" + (f"?{request.url.query}" if request.url.query else ""))
+
     skill_store = skills.register(app, s, level_of, email_of)
 
     @app.get("/pit", include_in_schema=False)
