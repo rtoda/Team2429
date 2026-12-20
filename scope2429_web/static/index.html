@@ -64,6 +64,24 @@
         </table>
       </div>
     </section>
+    <section class="card" id="batch" hidden>
+      <h2>A whole event at once (admins)</h2>
+      <p class="dim">For every match of the event: find its video on The Blue Alliance, Auto-sync it, find the other robots, and render the MP4
+        with the match video. Steps already done are skipped. It runs on the server: this page can be closed. A 40-match event takes hours.</p>
+      <div class="row">
+        <select id="batchevent" aria-label="Event to process"></select>
+        <label class="inline"><input type="checkbox" class="batchstep" value="video" checked> Find video</label>
+        <label class="inline"><input type="checkbox" class="batchstep" value="sync" checked> Auto-sync</label>
+        <label class="inline"><input type="checkbox" class="batchstep" value="robots" checked> Find robots</label>
+        <label class="inline"><input type="checkbox" class="batchstep" value="render" checked> Render MP4</label>
+        <label class="inline" title="Also redo the steps that are already done (a hand-set offset is replaced by Auto-sync)"><input type="checkbox" id="batchredo"> Redo finished steps</label>
+        <button id="batchgo">Start</button>
+        <button id="batchstop" class="secondary danger" hidden>Stop</button>
+      </div>
+      <div class="msg" id="batchmsg"></div>
+      <div class="tablewrap"><table class="matches" id="batchtable" hidden>
+        <thead><tr><th>Match</th><th>Video</th><th>Sync</th><th>Robots</th><th>MP4</th></tr></thead><tbody id="batchrows"></tbody></table></div>
+    </section>
     <section class="card" id="backup" hidden>
       <h2>Backup (admins)</h2>
       <p class="dim">One zip, laid out like the server's data folder; the README inside says how to rebuild the site from it. Keep one after each event.</p>

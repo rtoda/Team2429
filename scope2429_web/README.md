@@ -170,6 +170,15 @@ processed before this existed get their numbers in the background the first time
   the two yellow **hub arrows** it lights when the match starts give the exact one. Where the arrows and the clock agree the frame-exact arrows
   are used; where the clock cannot be read (a video that starts just before the match) the arrows replace the sound alone; where they disagree
   the clock is kept and the difference is shown. The message says which was used. Fine-tune with the nudge buttons.
+- **A whole event at once (admins):** the archive's **A whole event at once** card does the per-match buttons for every match of one
+  event (the event filter's name; only logs with a match start): **Find video** (The Blue Alliance; a link or clip already there is kept),
+  **Auto-sync**, **Find robots** and **Render MP4** with the match video. Steps already done are skipped (a finished sync or a typed offset,
+  robots already found, an MP4 that already has the match video); **Redo finished steps** does them again, replacing hand-set offsets. An
+  MP4 is rendered again when its robots were found again. It first finds and syncs every video, then queues every robot search, then renders
+  each match as soon as its robots are in, so the robot finder (GPU) and the renderer (CPU) work at the same time; a 40-match event still
+  takes hours, and each match's YouTube video (100 MB or more) is kept in the cache. A failed step is shown on its match (with the reason)
+  and the batch goes on. One batch at a time; **Stop** ends it after the step in hand and takes back the robot searches not yet done. The
+  batch lives in the server's memory: a restart ends it, and what it finished stays with each match (`scope_web/batch.py`).
 - **YouTube:** the match video plays next to the replay. Paste its link in the details form (the Blue Alliance lookup fills it in) and run
   Auto-sync, or set the offset by hand. **Include the YouTube match video** then puts it in the rendered MP4 with that offset.
 

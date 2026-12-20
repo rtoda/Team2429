@@ -81,6 +81,7 @@ async function load() {
   sel.replaceChildren(new Option("All events", ""), ...events.map((e) => new Option(e, e)));
   sel.value = events.includes(keep) ? keep : "";
   render();
+  if (me.admin) fillBatchEvents();
   if (logs.some(busy)) timer = setTimeout(load, 4000);          // processing in the background: keep the table current
 }
 $("search").addEventListener("input", render);
@@ -183,9 +184,58 @@ const howto = $("howto");
 try { if (localStorage.getItem("howto-closed") === "1") howto.open = false; } catch (e) { /* storage blocked: stay open */ }
 howto.addEventListener("toggle", () => { try { localStorage.setItem("howto-closed", howto.open ? "0" : "1"); } catch (e) { /* ignore */ } });
 
+// ---------------------------------------------------------------- a whole event at once (admins; the server's batch.py)
+let batchTimer = null;
+const BATCH_STEPS = ["video", "sync", "robots", "render"];
+function fillBatchEvents() {
+  const events = [...new Set(logs.filter((m) => m.has_match).map((m) => m.event_label || m.event).filter(Boolean))].sort();
+  const sel = $("batchevent"), keep = sel.value;
+  sel.replaceChildren(...events.map((e) => new Option(e + " (" + logs.filter((m) => m.has_match && (m.event_label || m.event) === e).length + " matches)", e)));
+  if (events.includes(keep)) sel.value = keep;
+  $("batchgo").disabled = !events.length;
+}
+function batchCell(v) {
+  if (!v) return '<span class="dim">&mdash;</span>';
+  const cls = v.startsWith("failed") ? "bad" : v.startsWith("skipped") || v === "stopped" ? "warn" : v === "done" || v === "found" || v === "had" ? "ok" : "";
+  const i = v.indexOf(":"), word = i < 0 ? v : v.slice(0, i), why = i < 0 ? "" : v.slice(i + 1).trim();
+  return `<span class="${cls}">${esc(v === "had" ? "already done" : word)}</span>` + (why ? `<div class="dim why">${esc(why)}</div>` : "");
+}
+async function loadBatch() {
+  clearTimeout(batchTimer);
+  const r = await fetch("/api/batch");
+  if (!r.ok) return;
+  const b = await r.json(), live = b.status === "running" || b.status === "stopping";
+  $("batchgo").hidden = live; $("batchstop").hidden = !live;
+  if (b.status === "none") { $("batchmsg").textContent = b.robot_finder && !b.robot_finder.running ? "The robot finder is not running on the server: leave out Find robots, or start it." : ""; return; }
+  const left = (b.matches || []).filter((m) => BATCH_STEPS.some((s) => (m[s] || "").startsWith("running") || m[s] === "queued")).length;
+  $("batchmsg").className = "msg " + (b.status === "failed" ? "bad" : "");
+  $("batchmsg").textContent = `${b.event}: ${b.message}` + (live && left ? `, ${left} in progress` : "") + (b.by ? ` · started by ${b.by}` : "");
+  $("batchtable").hidden = false;
+  $("batchrows").innerHTML = (b.matches || []).map((m) => `<tr><td><a href="/view/${esc(m.id)}${q}">${esc(m.title)}</a></td>` +
+    BATCH_STEPS.map((s) => `<td>${s in m ? batchCell(m[s]) : '<span class="dim">not asked</span>'}</td>`).join("") + "</tr>").join("");
+  if (live) batchTimer = setTimeout(loadBatch, 5000);
+  else if (b.status !== "none") load();                         // the table shows the new videos
+}
+$("batchgo").addEventListener("click", async () => {
+  const steps = [...document.querySelectorAll(".batchstep")].filter((c) => c.checked).map((c) => c.value);
+  const event = $("batchevent").value, redo = $("batchredo").checked;
+  if (!event || !steps.length) return;
+  if (!confirm(`Process every match of ${event}?` + (redo ? " Finished steps are done again: hand-set offsets are replaced." : ""))) return;
+  const r = await fetch("/api/batch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ event, steps, redo }) });
+  if (!r.ok) { const j = await r.json().catch(() => ({})); $("batchmsg").className = "msg bad"; $("batchmsg").textContent = j.detail || "Could not start (" + r.status + ")"; return; }
+  loadBatch();
+});
+$("batchstop").addEventListener("click", async () => {
+  if (!confirm("Stop the batch? The step in hand is stopped; what is finished stays.")) return;
+  await fetch("/api/batch", { method: "DELETE" });
+  loadBatch();
+});
+
 (async function init() {
   try { me = await (await fetch("/api/me")).json(); } catch (e) { /* the list shows the problem */ }
   renderAuth(me);
   $("backup").hidden = !me.admin;                               // the server checks again: the download is for admins
-  load();
+  $("batch").hidden = !me.admin;
+  await load();
+  if (me.admin) loadBatch();
 })();

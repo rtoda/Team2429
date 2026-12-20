@@ -26,6 +26,7 @@ from pydantic import BaseModel
 from .roster import Roster
 from .auth import MEMBER_SESSION_SECONDS, SESSION_COOKIE, SESSION_SECONDS, Auth
 from .backup import key_ok, source_files, stream_zip
+from .batch import EventBatch
 from .finder import RobotFinder
 from .config import Settings, settings_from_env
 from .jobs import RenderQueue, SyncQueue
@@ -40,6 +41,12 @@ GUIDES = {"tutorial.mp4": ("Scope2429_Student_Tutorial.mp4", "video/mp4"), "tuto
 
 class RenderRequest(BaseModel):
     with_video: bool = False
+
+
+class BatchRequest(BaseModel):
+    event: str
+    steps: list[str] = ["video", "sync", "robots", "render"]
+    redo: bool = False
 
 
 class MetaPatch(BaseModel):
@@ -178,6 +185,43 @@ def create_app(settings: Settings | None = None, auth_verifier=None, replay_serv
             return store.get(log_id)
         except KeyError:
             raise HTTPException(404, "no such log")
+
+    def tba_lookup(meta: dict) -> dict:
+        """The match on The Blue Alliance: {"key", "videos", "teams"}; HTTPException with the reason if it cannot be had."""
+        try:
+            return replay_mod.tba_lookup(entry_for(meta).ml, settings.tba_auth_key)
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403):
+                raise HTTPException(502, "The Blue Alliance rejected the key (TBA_AUTH_KEY on the server)")
+            if e.code == 404:
+                raise HTTPException(404, "The Blue Alliance has no such match (yet)")
+            raise HTTPException(502, f"The Blue Alliance answered {e.code}")
+        except HTTPException:
+            raise
+        except Exception as e:  # noqa - no network from the server, TBA down ...
+            raise HTTPException(502, f"Could not reach The Blue Alliance ({type(e).__name__})")
+
+    def lineup(log_id: str) -> list:
+        """The six teams of a match, red first, from The Blue Alliance (what the robot finder is told to look for)."""
+        try:
+            by = tba_lookup(meta_or_404(log_id))["teams"]
+            teams = [int(v) for c in ("red", "blue") for v in by.get(c) or []]
+        except Exception:  # noqa - offline, refused, a team like "254B"
+            teams = []
+        if len(teams) != 6:
+            raise HTTPException(502, "the six teams of this match could not be looked up on The Blue Alliance (needs TBA_AUTH_KEY on the server)")
+        return teams
+
+    def batch_video(log_id: str) -> str:
+        """The batch's video step: the first video TBA has for the match, kept on the log (the batch syncs it itself)."""
+        found = tba_lookup(meta_or_404(log_id))
+        if found["videos"]:
+            store.update(log_id, {"youtube_url": found["videos"][0]})
+            return found["videos"][0]
+        return ""
+
+    batch = EventBatch(store, syncs, renders, finder, batch_video, lineup, pipeline.waiting_for, start=start_worker)
+    app.state.batch = batch
 
     # ------------------------------------------------------------------ pages
     @app.get("/robots.txt", include_in_schema=False)
@@ -470,17 +514,7 @@ def create_app(settings: Settings | None = None, auth_verifier=None, replay_serv
     def find_tba_video(log_id: str, _: dict = Depends(editable)):
         """Look the match up on The Blue Alliance; if the log has no video link yet, keep the first one found."""
         meta = meta_or_404(log_id)
-        entry = entry_for(meta)
-        try:
-            found = replay_mod.tba_lookup(entry.ml, settings.tba_auth_key)
-        except urllib.error.HTTPError as e:
-            if e.code in (401, 403):
-                raise HTTPException(502, "The Blue Alliance rejected the key (TBA_AUTH_KEY on the server)")
-            if e.code == 404:
-                raise HTTPException(404, "The Blue Alliance has no such match (yet)")
-            raise HTTPException(502, f"The Blue Alliance answered {e.code}")
-        except Exception as e:  # noqa - no network from the server, TBA down ...
-            raise HTTPException(502, f"Could not reach The Blue Alliance ({type(e).__name__})")
+        found = tba_lookup(meta)
         if found["videos"] and not meta.get("youtube_url"):
             meta = store.update(log_id, {"youtube_url": found["videos"][0]})
             pipeline.auto_sync(log_id)
@@ -654,13 +688,7 @@ and the downloaded YouTube videos and tools, which are fetched again when needed
             raise HTTPException(400, "add the YouTube link first")
         if not meta.get("has_match"):
             raise HTTPException(400, "this log has no match start, so its robots cannot be lined up with a video")
-        try:
-            by = replay_mod.tba_lookup(entry_for(meta).ml, settings.tba_auth_key)["teams"]
-            teams = [int(v) for c in ("red", "blue") for v in by.get(c) or []]
-        except Exception:  # noqa - offline, refused, a team like "254B"
-            teams = []
-        if len(teams) != 6:
-            raise HTTPException(502, "the six teams of this match could not be looked up on The Blue Alliance (needs TBA_AUTH_KEY on the server)")
+        teams = lineup(log_id)
         store.check_space()
         return finder.submit(log_id, teams, meta.get("youtube_url") or "", clip, float(meta.get("offset") or 0.0))
 
@@ -680,6 +708,29 @@ and the downloaded YouTube videos and tools, which are fetched again when needed
         store.delete_robots(log_id)
         store.patch_internal(log_id, robots={}, robots_job={})
         return {"deleted": "robots"}
+
+    # ------------------------------------------------------------------ a whole event at once (admins, batch.py)
+    @app.get("/api/batch")
+    def batch_state(_: str = Depends(admin_user)):
+        return {**batch.state(), "robot_finder": finder.worker()}
+
+    @app.post("/api/batch")
+    def batch_start(body: BatchRequest, who: str = Depends(admin_user)):
+        """Find the video, sync it, find the robots and render the MP4 for every match of an event, skipping what is done already."""
+        if "robots" in body.steps and not finder.worker()["running"]:
+            raise HTTPException(503, "the robot finder is not running on the server: start it, or leave out the robots step")
+        store.check_space()
+        try:
+            return batch.start(body.event, body.steps, body.redo, show(who))
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        except RuntimeError as e:
+            raise HTTPException(409, str(e))
+
+    @app.delete("/api/batch")
+    def batch_stop(_: str = Depends(admin_user)):
+        batch.stop()
+        return batch.state()
 
     # ------------------------------------------------------------------ the replay
     @app.get("/api/logs/{log_id}/frame.jpg")
