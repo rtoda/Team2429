@@ -224,7 +224,7 @@ def create_app(settings: Settings | None = None, verifier=None, roster: Roster |
         return email
 
     def no_phones(body):
-        """The roster carries no phone numbers: Gear may still hold old ones, but they are never shown, passed on or exported."""
+        """The roster carries no phone numbers (Gear wipes any old ones on start); this is the second lock: never shown, passed on or exported."""
         if isinstance(body, dict) and isinstance(body.get("people"), list):
             body = {**body, "people": [{k: v for k, v in p.items() if k != "phone"} for p in body["people"]]}
         return body
@@ -277,18 +277,18 @@ def create_app(settings: Settings | None = None, verifier=None, roster: Roster |
         return ok
 
     def public_entry(m: dict, email: str, mentor: bool) -> dict:
-        """A one-file shelf entry (a simulator) as a page shows it."""
+        """A one-file shelf entry (a simulator) as a page shows it: who added it by name, never by e-mail."""
         return {"id": m["id"], "name": m["name"], "note": m.get("note", ""), "kind": m.get("kind", ""), "size": m.get("size", 0),
-                "at": m.get("at", 0), "by": m.get("by", ""), "by_name": names.name(m["by"]) if "@" in m.get("by", "") else m.get("by", ""),
+                "at": m.get("at", 0), "by_name": names.name(m["by"]) if "@" in m.get("by", "") else m.get("by", ""),
                 "can_edit": mentor or m.get("by") == email}
 
     def public_manual(m: dict, email: str, mentor: bool) -> dict:
-        """A manuals item as the page shows it: its details and its files, each with its own link."""
+        """A manuals item as the page shows it: its details and its files, each with its own link; who added it by name only."""
         by = m.get("by", "")
         files = [{"fid": f["fid"], "name": f["name"], "kind": f.get("kind", ""), "size": f.get("size", 0), "at": f.get("at", 0),
                   "url": f"/manuals/file/{m['id']}/{f['fid']}"} for f in m["files"]]
         return {"id": m["id"], "title": m.get("title", ""), "category": m["category"] if m.get("category") in CATEGORIES else "Other",
-                "note": m.get("note", ""), "at": m.get("at", 0), "by": by, "by_name": names.name(by) if "@" in by else by,
+                "note": m.get("note", ""), "at": m.get("at", 0), "by_name": names.name(by) if "@" in by else by,
                 "size": sum(f["size"] for f in files), "files": files, "can_edit": mentor or by == email}
 
     @app.get("/manuals", include_in_schema=False)

@@ -2,17 +2,30 @@
 
 Every team site shows the same name for the same e-mail: the one on that list.  The list is fetched over the shop network
 (ROSTER_URL, e.g. http://<server-lan-ip>:8020, which skips Cloudflare) with the shared ROSTER_KEY, and kept for a minute.  When it
-cannot be read (no key set, Gear restarting), a name falls back to the part of the e-mail before the @, and nothing breaks.
+cannot be read (no key set, Gear restarting), a name falls back to stand_in(): a first name and last initial made from the
+e-mail, never the address itself, and nothing breaks.
 
 The same file is copied into portal_web/, scout_web/ and scope_web/ (each app is its own Docker build); keep the copies the same.
+Gear's gear_web/skills.py has its own stand_in(), which must give the same names.
 """
 from __future__ import annotations
 
 import json
+import re
 import threading
 import time
 import urllib.error
 import urllib.request
+
+
+def stand_in(email: str) -> str:
+    """A name for an e-mail nobody has named yet: "ana.rodriguez@..." -> "Ana R"; "arodriguez27@..." -> "Arodriguez".
+    Pages show names, never other people's e-mail addresses."""
+    parts = [p for p in re.split(r"[._+-]+", re.sub(r"\d+", "", (email or "").split("@")[0])) if p]
+    if not parts:
+        return "Someone"
+    first = parts[0][:1].upper() + parts[0][1:].lower()
+    return f"{first} {parts[-1][:1].upper()}" if len(parts) > 1 else first
 
 
 class Roster:
@@ -64,4 +77,4 @@ class Roster:
 
     def name(self, email: str) -> str:
         email = (email or "").strip().lower()
-        return self.names().get(email) or email.split("@")[0]
+        return self.names().get(email) or stand_in(email)

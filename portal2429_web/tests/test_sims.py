@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from portal_web.app import Settings, create_app  # noqa: E402
 
-ANA, BEN, COACH = "ana@lacanadaengineeringclub.org", "ben@lacanadaengineeringclub.org", "coach@lacanadaengineeringclub.org"
+ANA, BEN, COACH = "ana@example.org", "ben@example.org", "coach@example.org"
 SIM = b"""<!doctype html><html><head><meta charset="utf-8"><title>Arm  &amp; PID sim</title></head>
 <body><canvas id="c"></canvas><script>document.title += "";</script></body></html>"""
 
@@ -131,7 +131,7 @@ def test_only_the_owner_or_a_mentor_changes_or_deletes(c):
 
 
 def test_mentors_and_admins_remove_obsolete_or_inappropriate_ones(tmp_path):
-    lead = "lead@lacanadaengineeringclub.org"                          # an admin, though Gear does not list them as a mentor
+    lead = "lead@example.org"                          # an admin, though Gear does not list them as a mentor
     env = {"CF_ACCESS_TEAM_DOMAIN": "team", "CF_ACCESS_AUD": "aud", "DATA_DIR": str(tmp_path), "MIN_FREE_GB": "0", "ADMIN_EMAILS": lead}
     c = TestClient(create_app(Settings(env), verifier=lambda t: t, roster=FakeGear()))
     a, b = add(c, ANA).json(), add(c, BEN, "other.html", SIM + b" ").json()

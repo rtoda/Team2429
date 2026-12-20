@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from portal_web import backup  # noqa: E402
 from portal_web.app import Settings, create_app  # noqa: E402
 
-COACH, ANA = "coach@example.org", "ana@lacanadaengineeringclub.org"
+COACH, ANA = "coach@example.org", "ana@example.org"
 KEY = "k" * 32
 
 

@@ -1,11 +1,11 @@
-"""The team roster on Skill2429's people list: names, Slack, phone, student leaders; who may change what (the portal asks with the key)."""
+"""The team roster on Skill2429's people list: names, Slack, student leaders, no phone numbers, e-mails only for mentors; who may change what (the portal asks with the key)."""
 import pytest
 from fastapi.testclient import TestClient
 
 from gear_web.app import create_app
 from gear_web.config import Settings
 
-CLUB = "lacanadaengineeringclub.org"
+CLUB = "example.org"
 ANA, BEN, COACH = f"ana@{CLUB}", f"ben@{CLUB}", f"coach@{CLUB}"
 KEY = "k" * 24
 
@@ -20,7 +20,7 @@ def portal(c, method, path, as_email, body=None, key=KEY):
     return c.request(method, path, headers={"X-Roster-Key": key, "X-Roster-As": as_email}, json=body)
 
 
-def people(c, as_email=ANA):
+def people(c, as_email=COACH):
     return {p["id"]: p for p in portal(c, "GET", "/roster/people", as_email).json()["people"]}
 
 
@@ -35,14 +35,13 @@ def test_a_student_fills_in_their_own_details(c):
     r = portal(c, "POST", "/roster/edit", ANA, {"first": "Ana", "last": "Rodriguez", "slack": "@Ana  Rodriguez", "phone": "(818) 555-0123"})
     assert r.status_code == 200, r.text
     p = people(c)[ANA]
-    assert (p["first"], p["last"], p["name"], p["slack"], p["phone"]) == ("Ana", "Rodriguez", "Ana R", "Ana Rodriguez", "(818) 555-0123")
+    assert (p["first"], p["last"], p["name"], p["slack"]) == ("Ana", "Rodriguez", "Ana R", "Ana Rodriguez")
+    assert "phone" not in p and "555" not in r.text, "a phone number sent along is not kept"
     assert c.get("/roster.json", headers={"X-Roster-Key": KEY}).json()["names"][ANA] == "Ana R", "every site shows first name + last initial"
     assert portal(c, "POST", "/roster/edit", ANA, {"last": "R"}).status_code == 200, "back to the initial: fine"
     assert portal(c, "POST", "/roster/edit", ANA, {"last": "Smith"}).status_code == 403, "a different last name is a mentor's change"
     assert portal(c, "POST", "/roster/edit", ANA, {"first": "Coach"}).status_code == 403, "the first name is set once"
-    assert portal(c, "POST", "/roster/edit", ANA, {"phone": "call me"}).status_code == 400
     assert portal(c, "POST", "/roster/edit", ANA, {"slack": "bad name!"}).status_code == 400
-    assert portal(c, "POST", "/roster/edit", ANA, {"phone": ""}).status_code == 200 and people(c)[ANA]["phone"] == "", "phone is optional"
 
 
 def test_students_cannot_change_others_or_lead(c):
@@ -65,14 +64,14 @@ def test_mentor_sets_leaders_adds_people_and_names_are_unique(c):
 
 
 def test_an_adult_listed_with_the_mentors_does_not_sign_off(c):
-    people(c, COACH)
+    people(c, COACH), people(c, ANA)
     grace = f"grace@{CLUB}"
     assert portal(c, "POST", "/roster/add", COACH, {"email": grace, "first": "Grace", "last": "Kim", "category": "mentor"}).status_code == 200
     p = people(c)[grace]
     assert p["category"] == "mentor" and p["signs_off"] is False
     assert portal(c, "POST", "/roster/edit", grace, {"id": ANA, "slack": "x"}).status_code == 403, "listed as a mentor is not a mentor's rights"
     s = c.get("/api/skills/state", headers={"Cf-Access-Jwt-Assertion": grace}).json()
-    assert s["me"]["mentor"] is False and grace in [x["id"] for x in s["people"] if x["mentor"]], "not a student in Skill2429 either"
+    assert s["me"]["mentor"] is False and "Grace K" in [x["name"] for x in s["people"] if x["mentor"]], "not a student in Skill2429 either"
     assert portal(c, "POST", "/roster/edit", COACH, {"id": COACH, "category": "student"}).status_code == 400, "an admin stays a mentor"
     assert portal(c, "POST", "/roster/edit", ANA, {"category": "mentor"}).status_code == 403
 
@@ -140,18 +139,44 @@ def test_students_ask_for_a_sign_off_and_signers_answer(c):
     assert ask(ANA, build).json() == {"changed": True} and ask(ANA, build).json() == {"changed": False}, "asking twice is one request"
     assert ask(ANA, "nope").status_code == 400
     assert [r["skill"] for r in state(ANA)["requests"]] == [build]
-    assert [r["person"] for r in state(BEN)["requests"]] == [ANA], "the build leader sees it"
-    assert [r["person"] for r in state(COACH)["requests"]] == [ANA], "a mentor sees everything"
+    seen_by_ben = {p["name"]: p["id"] for p in state(BEN)["people"]}             # a leader's page: aliases, never e-mails
+    ana, dn = seen_by_ben["Ana"], seen_by_ben["Dana"]
+    assert [r["person"] for r in state(BEN)["requests"]] == [ana], "the build leader sees it"
+    assert [r["person"] for r in state(COACH)["requests"]] == [ANA], "a mentor sees everything, by e-mail"
     dana = "dana@" + CLUB
     ask(dana, build), ask(ANA, prog)
-    assert {(r["person"], r["skill"]) for r in state(BEN)["requests"]} == {(ANA, build), (dana, build)}, "not Ana's programming one"
+    assert {(r["person"], r["skill"]) for r in state(BEN)["requests"]} == {(ana, build), (dn, build)}, "not Ana's programming one"
+    assert CLUB not in str(state(BEN)) and CLUB not in str(state(dana)), "no e-mail on a student's page"
     assert [r["skill"] for r in state(dana)["requests"]] == [build], "a student sees only their own"
     assert ask(dana, build, True, person=ANA).status_code == 403, "nobody asks for someone else"
     assert ask(dana, build, False, person=ANA).status_code == 403 and ask(BEN, prog, False, person=ANA).status_code == 403, "dismissing is a signer's, for their tree"
     assert ask(COACH, build).status_code == 400, "mentors do not ask"
-    c.post("/api/skills/progress", json={"people": [ANA], "skills": [build], "status": "complete"}, headers=H(BEN))
+    assert c.post("/api/skills/progress", json={"people": [ana], "skills": [build], "status": "complete"}, headers=H(BEN)).json() == {"changed": 1}
     assert all(r["skill"] != build or r["person"] != ANA for r in state(COACH)["requests"]), "signing it off answers the request"
     assert ask(ANA, build).status_code == 400, "already signed off"
-    assert ask(BEN, build, False, person=dana).json() == {"changed": True}, "'not yet' clears it"
+    assert ask(BEN, build, False, person=dn).json() == {"changed": True}, "'not yet' clears it (the leader names Dana by alias)"
     assert ask(ANA, prog, False).json() == {"changed": True}, "a student takes theirs back"
     assert state(COACH)["requests"] == []
+
+
+def test_a_student_sees_only_their_own_e_mail(c):
+    portal(c, "POST", "/roster/edit", ANA, {"first": "Ana", "last": "Rodriguez", "slack": "ana"})
+    people(c, BEN)
+    r = portal(c, "GET", "/roster/people", BEN).json()
+    ids = {p["name"]: p["id"] for p in r["people"]}
+    assert ids["Ben"] == BEN and ids["Ana R"] != ANA and "@" not in ids["Ana R"], "others by alias"
+    assert next(p for p in r["people"] if p["name"] == "Ana R")["slack"] == "ana", "Slack names stay: that is how students reach each other"
+    assert ANA in {p["id"] for p in portal(c, "GET", "/roster/people", COACH).json()["people"]}, "a mentor sees e-mails"
+
+
+def test_old_phone_numbers_and_e_mail_names_are_cleared_on_start(tmp_path):
+    import sqlite3
+    s = Settings(data_dir=tmp_path / "d", seed_catalog=False, cf_team_domain="t", cf_aud="a", admin_emails=COACH, roster_key=KEY)
+    create_app(s, verifier=lambda t: t)
+    db = sqlite3.connect(tmp_path / "d" / "skills.db")
+    db.execute("INSERT INTO people (id, name, phone, added) VALUES (?, 'maria.lopez', '(818) 555-0199', 0)", (f"maria.lopez@{CLUB}",))
+    db.commit(); db.close()
+    c = TestClient(create_app(s, verifier=lambda t: t))
+    db = sqlite3.connect(tmp_path / "d" / "skills.db")
+    assert db.execute("SELECT name, phone FROM people WHERE id=?", (f"maria.lopez@{CLUB}",)).fetchone() == ("Maria L", "")
+    assert people(c)[f"maria.lopez@{CLUB}"]["first"] == "Maria L", "a stand-in, not the e-mail"

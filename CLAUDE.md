@@ -93,6 +93,9 @@ read only what each store's robots.txt allows (never `remote.php` on REV / goBIL
   use `example.org` and made-up names), and no server address, user name or path (those live in the git-ignored
   `NAS_NOTES.local.md`). Commits are signed with the owner's GitHub noreply address, never a personal one.
 - **Redaction stays on:** Gear blacks out phone numbers and street addresses in stored invoices; the roster has no phone numbers.
+- **Names, not e-mails, on pages:** a page shows other people by name (first name, last initial; `stand_in()` when none is
+  set), never by e-mail, and the JSON a page loads carries no other person's address. Only mentors see e-mails (roster,
+  Skill2429's mentor page); everyone else's Skill2429 page gets aliases (`SkillStore.alias`).
 - **Our own code:** Gearbox (FRC 1648; Skill Tree, pit app) is AGPL. Its ideas and Skill2429's tree-file layout are used, never its
   code.
 - **Keep the READMEs true:** when a feature, setting or command changes, update that app's README (and the top README's map if it

@@ -136,7 +136,9 @@ sees **Export everything (zip)**.
 
 ## Team roster (`/roster`)
 
-Everyone's name, team e-mail, Slack display name (shown with an `@`; spaces are fine) and interest, and for leaders their role and which trees they sign off. You edit your own; mentors edit anyone's. No phone numbers.
+Everyone's name, Slack display name (shown with an `@`; spaces are fine) and interest, and for leaders their role and which trees they sign off. You edit your own; mentors edit anyone's. No phone numbers.
+Team e-mail addresses show only to mentors (a student sees their own in Edit mine). Pages across the sites name people the
+same way: who added a manual or a simulator shows by name, and the data sent to the page carries no e-mail address.
 The list itself is Skill2429's people, in Gear2429; this page reads and edits it there with `ROSTER_KEY`.
 
 ## Download everything (mentors)

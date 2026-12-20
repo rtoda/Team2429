@@ -7,7 +7,7 @@ from scout_web.config import ConfigError, Settings
 
 from conftest import EVENT
 
-CLUB = "lacanadaengineeringclub.org"
+CLUB = "example.org"
 
 
 def verify(token):                     # a stand-in for Cloudflare's signature check: the "token" is the e-mail, "forged" fails
@@ -33,7 +33,7 @@ def test_config_says_sso_and_asks_for_no_code(sso):
 
 
 def test_levels_come_from_the_email(sso):
-    assert sso.post("/api/check", headers=as_(f"Ana@{CLUB}")).json() == {"ok": True, "level": "scout", "email": f"ana@{CLUB}", "name": "ana"}
+    assert sso.post("/api/check", headers=as_(f"Ana@{CLUB}")).json() == {"ok": True, "level": "scout", "email": f"ana@{CLUB}", "name": "Ana"}
     assert sso.post("/api/check?level=admin", headers=as_("lead@example.com")).json()["level"] == "admin"
     assert sso.post("/api/check", headers=as_("parent@gmail.com")).json()["level"] == "scout"
     assert sso.post("/api/check?level=admin", headers=as_(f"ana@{CLUB}")).status_code == 403

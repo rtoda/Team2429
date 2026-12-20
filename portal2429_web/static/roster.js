@@ -16,11 +16,12 @@ let DATA = null, SHOW_ALL = false;
 const SECTIONS = [["leader", "Student leaders"], ["student", "Students"], ["mentor", "Mentors"]];
 const treeName = (k) => ((DATA.trees || []).find((t) => t.key === k) || {}).name || k;
 const full = (p) => `${p.first} ${p.last}`.trim();
+const mails = () => DATA.me.mentor;                    // e-mail addresses are for mentors: a student's list names people, nothing more
 
 function row(p) {
   const me = p.id === DATA.me.id, can = me || DATA.me.mentor;
   return `<tr class="${me ? "me" : ""}"><td><b>${esc(full(p))}</b>${p.category === "leader" && (p.role || (p.signs || []).length) ? `<div class="role">${esc(p.role)}${(p.signs || []).length ? `${p.role ? " · " : ""}signs off ${p.signs.map((k) => esc(treeName(k))).join(", ")}` : ""}</div>` : ""}</td>
-    <td><a href="mailto:${esc(p.id)}">${esc(p.id)}</a></td>
+    ${mails() ? `<td><a href="mailto:${esc(p.id)}">${esc(p.id)}</a></td>` : ""}
     <td>${p.slack ? `@${esc(p.slack)}` : '<span class="dim">–</span>'}</td>
     <td>${p.interest ? esc(p.interest) : '<span class="dim">–</span>'}</td>
     <td class="act">${can ? `<button data-edit="${esc(p.id)}">${me ? "Edit mine" : "Edit"}</button>` : ""}</td></tr>`;
@@ -28,18 +29,18 @@ function row(p) {
 
 function draw() {
   const q = ($("#q") && $("#q").value || "").toLowerCase();
-  const hit = (p) => !q || [full(p), p.id, p.slack, p.role, p.interest].join(" ").toLowerCase().includes(q);
+  const hit = (p) => !q || [full(p), mails() ? p.id : "", p.slack, p.role, p.interest].join(" ").toLowerCase().includes(q);
   const mine = DATA.people.find((p) => p.id === DATA.me.id);
   $("#roster").innerHTML = `
     ${mine && (!mine.slack || DATA.me.auto) ? `<div class="note">Add ${DATA.me.auto ? "your name" : ""}${DATA.me.auto && !mine.slack ? " and " : ""}${mine.slack ? "" : "your Slack name"} so the team can reach you:
       <button data-edit="${esc(mine.id)}">Edit mine</button></div>` : ""}
-    <div class="bar"><input id="q" type="search" placeholder="Find a name, e-mail, Slack name, interest or role" value="${esc(q)}">
+    <div class="bar"><input id="q" type="search" placeholder="Find a name, ${mails() ? "e-mail, " : ""}Slack name, interest or role" value="${esc(q)}">
       ${DATA.me.mentor ? '<button id="add">Add a person</button><a class="bk" href="/api/backup.json" download title="The tiles and this roster as one JSON file, for safe keeping (mentors)">Download backup</a>' : ""}</div>
     ${SECTIONS.map(([cat, title]) => { const list = DATA.people.filter((p) => p.category === cat && hit(p));
       return `<section class="card"><h2>${title} <span class="dim">${list.length}</span></h2>${list.length ? `<div class="scroll"><table>
-        <tr><th>Name</th><th>Team e-mail</th><th>Slack</th><th>Interest</th><th></th></tr>${list.map(row).join("")}</table></div>`
+        <tr><th>Name</th>${mails() ? "<th>Team e-mail</th>" : ""}<th>Slack</th><th>Interest</th><th></th></tr>${list.map(row).join("")}</table></div>`
         : `<p class="dim">${q ? "No match." : cat === "leader" ? "No student leaders set yet." + (DATA.me.mentor ? " Edit a student to make them one." : "") : "Nobody yet."}</p>`}</section>`; }).join("")}
-    <p class="dim small">Everyone signed in to the team sites sees this list. The roster holds no phone numbers.
+    <p class="dim small">Everyone signed in to the team sites sees this list; e-mail addresses show only to mentors. The roster holds no phone numbers.
       A name here is the one every team site shows (first name and last initial).</p>`;
   const qi = $("#q"); qi.oninput = () => { const at = qi.selectionStart; draw(); const n = $("#q"); n.focus(); n.setSelectionRange(at, at); };
   $$("[data-edit]").forEach((b) => b.onclick = () => edit(DATA.people.find((p) => p.id === b.dataset.edit)));

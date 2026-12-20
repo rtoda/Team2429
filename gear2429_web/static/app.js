@@ -21,7 +21,7 @@ const view = () => $("#view");
 const QUICK_LOG = {};   // per bin: what was quick-added during this visit, newest first (with undo)
 let CFG = { reasons: {}, order_flow: [], trip_flow: [], levels: {}, doc_kinds: [] }, CATS = [], LEVEL = "", EMAIL = "";
 // The name on every change: the one typed in Settings, or (signed in by club e-mail) the part of the address before the @.
-let LISTNAME = "";                                    // signed in by e-mail: the team list's name for you (the same on every team site)
+let LISTNAME = "", AUTONAME = false;                                    // signed in by e-mail: the team list's name for you (the same on every team site)
 const myName = () => LISTNAME || LS.get("name", "") || EMAIL.split("@")[0];
 const VENDORS = ["WCP", "REV Robotics", "AndyMark", "CTR Electronics", "VEX Robotics", "VEXpro", "ThriftyBot", "goBILDA", "Swyft Robotics", "McMaster-Carr",
   "DigiKey", "Amazon", "Home Depot", "Harbor Freight", "Grainger"];
@@ -1223,9 +1223,9 @@ async function settings() {
   view().innerHTML = `<h1>Settings</h1>
     <form id="me" class="panel"><div class="form">
       ${CFG.sso ? `<div class="field"><label>Your name (the same on every team site)</label>
-        ${LISTNAME && LISTNAME !== EMAIL.split("@")[0] && LEVEL !== "admin"
+        ${LISTNAME && !AUTONAME && LEVEL !== "admin"
           ? `<div><b>${esc(LISTNAME)}</b> <span class="dim small">· a mentor can change it</span></div><input type="hidden" name="name" value="">`
-          : `<input type="text" name="name" value="${esc(LISTNAME === EMAIL.split("@")[0] ? "" : LISTNAME)}" placeholder="first name, last initial: Ana R" autocomplete="name">
+          : `<input type="text" name="name" value="${esc(AUTONAME ? "" : LISTNAME)}" placeholder="first name, last initial: Ana R" autocomplete="name">
              <span class="dim small">${LEVEL === "admin" ? "" : "You set it once; after that a mentor changes it."}</span>`}</div>`
       : `<div class="field"><label>Your name (on every change you make)</label><input type="text" name="name" value="${esc(LS.get("name", ""))}" required autocomplete="name"></div>`}
       ${CFG.sso ? `<div class="field"><label>Signed in</label><div style="overflow-wrap:anywhere">${EMAIL ? esc(EMAIL) : "not signed in"}${LEVEL === "admin" ? " · admin" : ""}
@@ -1267,7 +1267,7 @@ async function settings() {
     LS.set("theme", d.theme); applyTheme(); showWho();
     // showWho() again once the server has said who this is: it is what shows Pit and Robots to an admin (before, the
     // menu kept the old level until the page was reloaded)
-    try { const r = await post("/api/check", {}); LEVEL = r.level; EMAIL = r.email || ""; LISTNAME = r.name || ""; showWho(); await loadCats(); toast(`saved: ${LEVEL}`); settings(); }
+    try { const r = await post("/api/check", {}); LEVEL = r.level; EMAIL = r.email || ""; LISTNAME = r.name || ""; AUTONAME = !!r.auto; showWho(); await loadCats(); toast(`saved: ${LEVEL}`); settings(); }
     catch (err) { LEVEL = ""; showWho(); fail(err); }
   };
   $$("input[data-cat]").forEach((c) => c.onchange = async () => { try { await post("/api/categories/" + c.dataset.cat, { color: c.value }, "PATCH"); await loadCats(); } catch (e) { fail(e); } });
@@ -1423,7 +1423,7 @@ async function boot() {
   applyTheme();
   CFG = await api("/api/config");
   if (CFG.sso || (LS.get("name", "") && (!CFG.team_code || LS.get("code", "")))) {
-    try { const r = await post("/api/check", {}); LEVEL = r.level; EMAIL = r.email || ""; LISTNAME = r.name || ""; } catch (e) { LEVEL = ""; }
+    try { const r = await post("/api/check", {}); LEVEL = r.level; EMAIL = r.email || ""; LISTNAME = r.name || ""; AUTONAME = !!r.auto; } catch (e) { LEVEL = ""; }
   }
   if (!CFG.sso && !CFG.team_code && !LEVEL) LEVEL = "team";
   showWho();

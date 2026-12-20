@@ -24,11 +24,11 @@ def get(c, path, email=None):
 
 
 def test_club_member_sees_every_tile():
-    r = get(client(), "/", "Student@LaCanadaEngineeringClub.org")
+    r = get(client(), "/", "Student@Example.org")
     assert r.status_code == 200
     for name in ("Scope2429", "Gear2429", "Scout2429"):
         assert name in r.text
-    assert "student@lacanadaengineeringclub.org" in r.text and "Sign out" in r.text
+    assert "student@example.org" in r.text and "Sign out" in r.text
 
 
 def test_anyone_cloudflare_vouches_for_is_let_in():
@@ -46,7 +46,7 @@ def test_no_genuine_token_is_turned_away(email):
 
 def test_cookie_works_like_the_header():
     c = client()
-    c.cookies.set("CF_Authorization", "a@lacanadaengineeringclub.org")
+    c.cookies.set("CF_Authorization", "a@example.org")
     assert c.get("/").status_code == 200
 
 
@@ -75,9 +75,9 @@ def test_help_is_open_to_someone_who_cannot_sign_in_yet():
     assert r.status_code == 200 and "Send login code" in r.text and "@lacanadaengineeringclub.org" in r.text
     for name in ("Gear2429", "Skill2429", "Scout2429", "Scope2429"):
         assert name in r.text
-    assert ">Sign in<" in r.text and ">All sites<" in get(c, "/help", "a@lacanadaengineeringclub.org").text
+    assert ">Sign in<" in r.text and ">All sites<" in get(c, "/help", "a@example.org").text
     assert c.get("/help/nope.mp4").status_code == 404 and c.get("/help/..%2Fportal.css").status_code == 404
-    assert 'href="/help"' in get(c, "/", "a@lacanadaengineeringclub.org").text and 'href="/help"' in c.get("/").text
+    assert 'href="/help"' in get(c, "/", "a@example.org").text and 'href="/help"' in c.get("/").text
 
 
 def test_help_video_streams_with_ranges():
@@ -98,11 +98,11 @@ def test_shows_the_team_lists_name():
 
     def fetch():
         calls.append(1)
-        return {"Student@LaCanadaEngineeringClub.org": "Ana R"}
+        return {"Student@Example.org": "Ana R"}
     c = TestClient(create_app(Settings(ENV), verifier=lambda t: t, roster=Roster("http://gear", "key", fetch=fetch)))
-    assert "<b>Ana R</b>" in get(c, "/", "student@lacanadaengineeringclub.org").text
-    assert get(c, "/api/me", "other@lacanadaengineeringclub.org").json()["name"] == "other", "not on the list: the e-mail's first part"
-    get(c, "/", "student@lacanadaengineeringclub.org")
+    assert "<b>Ana R</b>" in get(c, "/", "student@example.org").text
+    assert get(c, "/api/me", "other@example.org").json()["name"] == "Other", "not on the list: a stand-in from the e-mail, never the address"
+    get(c, "/", "student@example.org")
     assert len(calls) == 1, "the list is read once a minute, not on every page"
 
 
@@ -111,8 +111,14 @@ def test_a_list_that_cannot_be_read_breaks_nothing():
 
     def down():
         raise OSError("gear restarting")
-    assert Roster("http://gear", "key", fetch=down).name("Ana.R@x.org") == "ana.r"
-    assert Roster("", "").name("ana.r@x.org") == "ana.r", "not set up: no network call at all"
+    assert Roster("http://gear", "key", fetch=down).name("Ana.R@x.org") == "Ana R"
+    assert Roster("", "").name("ana.r@x.org") == "Ana R", "not set up: no network call at all"
+
+
+def test_a_stand_in_name_is_never_the_address():
+    from portal_web.roster import stand_in
+    assert [stand_in(e) for e in ("maria.lopez@x.org", "jo_ann-k2029@x.org", "arodriguez27@x.org", "123@x.org", "")] == \
+        ["Maria L", "Jo K", "Arodriguez", "Someone", "Someone"]
 
 
 class FakeGear:
@@ -130,7 +136,7 @@ class FakeGear:
 def test_roster_page_and_relay():
     g = FakeGear()
     c = TestClient(create_app(Settings(ENV), verifier=lambda t: t, roster=g))
-    who = "ana@lacanadaengineeringclub.org"
+    who = "ana@example.org"
     assert "Team roster" in get(c, "/roster", who).text and 'href="/roster"' in get(c, "/", who).text
     assert get(c, "/api/roster", who).status_code == 200 and g.calls[-1][:3] == ("GET", "/roster/people", who)
     r = c.post("/api/roster/edit", json={"slack": "ana"}, headers={"Cf-Access-Jwt-Assertion": who})

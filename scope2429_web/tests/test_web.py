@@ -49,7 +49,7 @@ def test_cloudflare_access_mode_checks_the_token_not_just_its_presence(tmp_path)
     assert c.get("/api/logs").status_code == 200, "the site is open to anyone with the address"
     assert c.get("/api/me").json()["admin"] is False
     assert c.get("/api/me", headers={"Cf-Access-Jwt-Assertion": "forged"}).json() == {"user": "", "admin": False}, "a made-up header proves nothing"
-    assert c.get("/api/me", headers={"Cf-Access-Jwt-Assertion": "good-token"}).json() == {"user": "mentor@example.org", "admin": True, "name": "mentor"}
+    assert c.get("/api/me", headers={"Cf-Access-Jwt-Assertion": "good-token"}).json() == {"user": "mentor@example.org", "admin": True, "name": "Mentor"}
 
 
 def test_admin_sign_in_and_out(tmp_path, wpilog_bytes):
@@ -65,7 +65,7 @@ def test_admin_sign_in_and_out(tmp_path, wpilog_bytes):
     assert r.status_code == 307 and r.headers["location"] == "/view/abc" and "scope_session=" in r.headers["set-cookie"]
     assert "httponly" in r.headers["set-cookie"].lower() and "samesite=lax" in r.headers["set-cookie"].lower()
     # the cookie alone (no Cloudflare header) now identifies the admin on every page and API call
-    assert c.get("/api/me").json() == {"user": "Mentor@Example.org", "admin": True, "name": "mentor"}
+    assert c.get("/api/me").json() == {"user": "Mentor@Example.org", "admin": True, "name": "Mentor"}
     for evil in ("https://evil.example", "//evil.example", "/\evil.example"):
         r = c.get("/login", params={"next": evil}, headers={"Cf-Access-Jwt-Assertion": "admin-token"}, follow_redirects=False)
         assert r.headers["location"] == "/", "never send an admin to another site"
@@ -539,7 +539,7 @@ def _admin_client(tmp_path):
 def test_only_admins_may_delete(tmp_path, wpilog_bytes):
     app, c = _admin_client(tmp_path)
     admin, member = {"Cf-Access-Jwt-Assertion": "admin-token"}, {"Cf-Access-Jwt-Assertion": "member-token"}
-    assert c.get("/api/me", headers=admin).json() == {"user": "Mentor@Example.org", "admin": True, "name": "mentor"}, "the email match ignores case"
+    assert c.get("/api/me", headers=admin).json() == {"user": "Mentor@Example.org", "admin": True, "name": "Mentor"}, "the email match ignores case"
     assert c.get("/api/me", headers=member).json()["admin"] is False
     log_id = c.post("/api/upload", headers=member, files={"log": ("WPILIB_20261011_204810_CAEL_E2.wpilog", wpilog_bytes, "application/octet-stream")}).json()["id"]
     assert c.get(f"/api/logs/{log_id}", headers=member).json()["tier"] == "practice", "a student's upload is practice"

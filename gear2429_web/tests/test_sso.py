@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from gear_web.app import create_app
 from gear_web.config import ConfigError, Settings
 
-CLUB = "lacanadaengineeringclub.org"
+CLUB = "example.org"
 
 
 def verify(token):                     # a stand-in for Cloudflare's signature check: the "token" is the e-mail, "forged" fails
@@ -32,7 +32,7 @@ def test_config_says_sso_and_asks_for_no_code(sso):
 
 def test_club_member_is_team_and_admin_is_named_by_email(sso):
     r = sso.post("/api/check", headers=as_(f"Student@{CLUB}")).json()
-    assert r == {"ok": True, "level": "team", "email": f"student@{CLUB}", "name": "student"}
+    assert r == {"ok": True, "level": "team", "email": f"student@{CLUB}", "name": "Student", "auto": True}
     assert sso.post("/api/check", headers=as_("coach@example.com")).json()["level"] == "admin"
     assert sso.post("/api/check", headers=as_("parent@gmail.com")).json()["level"] == "team", "the Access policy let them in"
 
@@ -58,7 +58,7 @@ def test_name_comes_from_the_team_list_not_the_phone(sso):
     assert sso.post("/api/wishes", json={"description": "M5 bolts", "qty": 2}, headers=h).status_code == 200
     assert sso.post("/api/wishes", json={"description": "M6 bolts", "qty": 1}, headers={**h, "X-Gear-Who": "Alex"}).status_code == 200
     who = {w["needed_by"] for w in sso.get("/api/wishes", headers=h).json()}
-    assert who == {"alex.s"}, "signed in by e-mail, a typed name does not count"
+    assert who == {"Alex S"}, "signed in by e-mail, a typed name does not count"
 
 
 def test_the_cookie_works_like_the_header(sso):

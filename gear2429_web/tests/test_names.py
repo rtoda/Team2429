@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from gear_web.app import create_app
 from gear_web.config import Settings
 
-CLUB = "lacanadaengineeringclub.org"
+CLUB = "example.org"
 ANA, BEN, COACH = f"ana.r@{CLUB}", f"ben.k@{CLUB}", "coach@example.com"
 
 
@@ -25,7 +25,7 @@ def wish_by(c, email, typed=""):
 
 
 def test_gear_records_the_lists_name_never_a_typed_one(c):
-    assert wish_by(c, ANA, "Coach R") == "ana.r", "a name typed on a phone does not count once signed in"
+    assert wish_by(c, ANA, "Coach R") == "Ana R", "a name typed on a phone does not count once signed in: the stand-in from the e-mail does"
     c.put("/api/skills/me", json={"name": "Ana R"}, headers=as_(ANA))
     assert wish_by(c, ANA) == "Ana R"
     assert c.post("/api/check", headers=as_(ANA)).json()["name"] == "Ana R"

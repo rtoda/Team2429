@@ -343,8 +343,9 @@ def create_app(settings: Settings | None = None, verifier=None, pit_fetch=None) 
     def check(request: Request, level: str = "team"):
         need(request, "admin" if level == "admin" else "team")
         email = email_of(request)
-        return {"ok": True, "level": level_of(request), "email": email,
-                "name": skill_store.name_of(email, level_of(request) == "admin") if email else ""}
+        name = skill_store.name_of(email, level_of(request) == "admin") if email else ""
+        return {"ok": True, "level": level_of(request), "email": email, "name": name,
+                "auto": bool(email) and not skill_store.person(email)["first"]}    # no name set yet: you may type your own, once
 
     @app.get("/api/summary")
     def summary():

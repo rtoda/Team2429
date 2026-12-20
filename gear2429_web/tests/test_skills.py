@@ -8,7 +8,7 @@ from gear_web.app import create_app
 from gear_web.config import Settings
 from gear_web.skills import parse_set
 
-CLUB = "lacanadaengineeringclub.org"
+CLUB = "example.org"
 ANA, BEN, COACH, HELPER = f"ana@{CLUB}", f"ben@{CLUB}", "coach@example.com", f"helper@{CLUB}"
 
 
@@ -31,12 +31,15 @@ def state(c, who=ANA, name="Ana R"):
 def test_page_and_starter_trees(c):
     assert "Skill2429" in c.get("/skills").text
     st = state(c)
-    assert st["me"] == {"id": ANA, "name": "ana", "mentor": False, "signs": []}, "named by the e-mail until a name is set"
+    me = st["me"]
+    assert {k: me[k] for k in ("name", "mentor", "signs")} == {"name": "Ana", "mentor": False, "signs": []}, "a stand-in made from the e-mail"
+    assert "@" not in me["id"] and "@" not in str(st["people"]) and "@" not in str(st["progress"]), "a student's page has no e-mails"
     c.put("/api/skills/me", json={"name": "Ana R"}, headers=as_(ANA))
     st = state(c)
     assert st["me"]["name"] == "Ana R"
     assert [t["key"] for t in st["set"]["trees"]][:2] == ["safety", "build"] and st["set"]["trees"][1]["requires"] == "safety"
-    assert [p["id"] for p in st["people"]] == [ANA], "opening the page puts you on the list"
+    assert [p["id"] for p in st["people"]] == [me["id"]], "opening the page puts you on the list (under your alias)"
+    assert [p["id"] for p in state(c, COACH, "Coach")["people"]] == [ANA, COACH], "a mentor's page names people by e-mail"
 
 
 def test_needs_a_sign_in(c):
@@ -52,12 +55,12 @@ def test_only_mentors_sign_off_and_only_students_are_signed_off(c):
     assert c.post("/api/skills/progress", json=body, headers=as_(COACH, "Coach")).json() == {"changed": 0}, "the same again changes nothing"
     assert c.post("/api/skills/progress", json={**body, "people": [COACH]}, headers=as_(COACH)).status_code == 400, "not for a mentor"
     assert c.post("/api/skills/progress", json={**body, "skills": ["nope"]}, headers=as_(COACH)).status_code == 400
-    st = state(c)
+    st = state(c, COACH, "Coach")
     assert st["progress"][ANA]["saf-ppe"][:2] == ["complete", "Coach"]
     assert {p["id"]: p["mentor"] for p in st["people"]} == {ANA: False, BEN: False, COACH: True}
     # the extra mentor list signs off without being a Gear admin
     assert c.post("/api/skills/progress", json={"people": [BEN], "skills": ["saf-rules"], "status": ""}, headers=as_(HELPER, "Helper")).json() == {"changed": 1}
-    assert "saf-rules" not in state(c)["progress"][BEN]
+    assert "saf-rules" not in state(c, COACH, "Coach")["progress"][BEN]
     assert c.put("/api/budget", json={"amount": 1}, headers=as_(HELPER)).status_code == 403, "...and is still not a Gear admin"
 
 
@@ -76,7 +79,7 @@ def test_saving_trees_keeps_progress_by_key_and_deletes_it_with_the_skill(c):
     assert pv["removed"] == ["Eye, ear and hand protection"] and pv["renamed"] == ["Shop rules → The shop rules"]
     assert pv["lost"] == [{"skill": "Eye, ear and hand protection", "people": ["Ana R"]}]
     assert c.put("/api/skills/set", json={"set": new, "rev": st["rev"]}, headers=as_(COACH)).json() == {"rev": st["rev"] + 1}
-    after = state(c)
+    after = state(c, COACH, "Coach")
     assert list(after["progress"][ANA]) == ["saf-rules"]
     assert c.put("/api/skills/set", json={"set": new, "rev": st["rev"]}, headers=as_(COACH)).status_code == 409, "an old copy cannot overwrite a newer save"
 

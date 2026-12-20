@@ -139,7 +139,7 @@ team server (Docker network "team2429": the tunnel reaches each site by its cont
 - **Names:** the team's one list of people is Skill2429's, in Gear
   ([`gear_web/skills.py`](gear2429_web/gear_web/skills.py)): one name per sign-in e-mail, plus the roster details. The portal,
   Scout and Scope read it over the server's network with a shared `ROSTER_KEY` (`roster.py`). When the list cannot be read, a
-  name falls back to the part of the e-mail before the `@`.
+  name falls back to a first name and last initial made from the e-mail (`stand_in()`), never the address.
 - **Files shared by copying:** `cf_access.py` (Gear, Scout), `roster.py` (portal, Scout, Scope) and `backup.py` (all four) are copied into each app,
   because each app is its own Docker image. When you change one copy, change the others to match.
 - **Docker builds:** Gear, Scout and Scope build with the repository root as the Docker context (`context: ..` in their

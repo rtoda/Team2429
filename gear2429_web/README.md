@@ -160,6 +160,11 @@ Sign off, Edit trees (mentors), Help.
 - **Requests:** a student asks for a sign-off on a skill; the request waits on the mentor's Sign off page.
 - **The team's names:** Skill2429's people are the team's one list of names (and the roster: Slack display name, interest...),
   which the portal, Scout and Scope read with `ROSTER_KEY`. `tools/import_roster.py` imports a spreadsheet.
+- **Privacy:** pages show people by name (first name and last initial), never by e-mail. Someone who has not set a name yet
+  shows as a stand-in made from the address (`maria.lopez@...` is "Maria L"; `stand_in()` in `skills.py` and in the other sites'
+  `roster.py`). A mentor's page names people by e-mail; everyone else's page gets an alias for each person instead (`alias()`,
+  a keyed hash whose key is kept in `skills.db`), and the roster gives e-mails only to mentors and to the person themselves.
+  The roster keeps no phone numbers: any old ones are wiped when Gear starts.
 - **Tree files** use Gearbox's Skill Tree layout (FRC 1648), so teams can trade them; the code is our own.
 
 ## Pit2429

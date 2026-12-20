@@ -23,6 +23,7 @@ import hmac
 import io
 import json
 import re
+import secrets
 import sqlite3
 import threading
 import time
@@ -186,6 +187,16 @@ def split_name(name: str, last_now: str = "") -> tuple[str, str]:
     return first, last
 
 
+def stand_in(pid: str) -> str:
+    """A name for an e-mail nobody has named yet: "ana.rodriguez@..." -> "Ana R"; "arodriguez27@..." -> "Arodriguez".  Pages show
+    names, never other people's e-mail addresses.  The other sites' roster.py has the same function: keep the two the same."""
+    parts = [p for p in re.split(r"[._+-]+", re.sub(r"\d+", "", (pid or "").split("@")[0])) if p]
+    if not parts:
+        return "Someone"
+    first = parts[0][:1].upper() + parts[0][1:].lower()
+    return f"{first} {parts[-1][:1].upper()}" if len(parts) > 1 else first
+
+
 def short_name(first: str, last: str) -> str:
     """What every team site shows: the first name and the last name's initial ("Ana R")."""
     return f"{first} {last[:1].upper()}".strip() if last else first
@@ -206,13 +217,6 @@ def clean_interest(v) -> str:
     v = re.sub(r"\s+", " ", str(v or "")).strip()
     if len(v) > INTEREST_MAX:
         raise HTTPException(400, f"an interest is {INTEREST_MAX} characters at most (yours is {len(v)})")
-    return v
-
-
-def clean_phone(v) -> str:
-    v = re.sub(r"\s+", " ", str(v or "")).strip()
-    if v and (not re.match(r"^[0-9 ()+.-]{7,20}$", v) or sum(ch.isdigit() for ch in v) < 7):
-        raise HTTPException(400, "a phone number is 7 to 20 digits, spaces and + ( ) - .")
     return v
 
 
@@ -237,9 +241,14 @@ class SkillStore:
             for col, decl in PERSON_COLS.items():
                 if col not in have:
                     self.db.execute(f"ALTER TABLE people ADD COLUMN {col} {decl}")
-            for r in self.db.execute("SELECT id, name FROM people WHERE first='' AND name<>''").fetchall():
-                if r["name"] != r["id"].split("@")[0]:                          # a name someone chose, not the e-mail's stand-in
+            self.db.execute("UPDATE people SET phone='' WHERE phone<>''")      # the roster keeps no phone numbers: old ones are wiped
+            for r in self.db.execute("SELECT id, name FROM people WHERE first=''").fetchall():
+                if "@" in r["id"] and r["name"] in ("", r["id"].split("@")[0]):    # the old stand-in was the e-mail before the @
+                    self.db.execute("UPDATE people SET name=? WHERE id=?", (stand_in(r["id"]), r["id"]))
+                elif r["name"] and r["name"] != stand_in(r["id"]):                  # a name someone chose, not the e-mail's stand-in
                     self.db.execute("UPDATE people SET first=?, last=? WHERE id=?", (*split_name(r["name"]), r["id"]))
+            if not self.db.execute("SELECT 1 FROM meta WHERE key='alias'").fetchone():   # the secret behind alias()
+                self.db.execute("INSERT INTO meta VALUES ('alias', ?)", (secrets.token_hex(16),))
             if not self.db.execute("SELECT 1 FROM meta WHERE key='set'").fetchone():      # a new team starts on our starter trees
                 seed, problems = parse_set(json.loads(SEED.read_text(encoding="utf-8")))
                 if problems:
@@ -247,6 +256,13 @@ class SkillStore:
                 self.db.execute("INSERT INTO meta VALUES ('set', ?)", (json.dumps(seed),))
                 self.db.execute("INSERT INTO meta VALUES ('rev', '1')")
             self.db.commit()
+
+    def alias(self, pid: str) -> str:
+        """What a student's page calls a person instead of their e-mail: the same for the same person, and it cannot be turned back
+        into the address without the secret kept in this database."""
+        if not hasattr(self, "_alias_key"):
+            self._alias_key = self._all("SELECT value FROM meta WHERE key='alias'")[0]["value"].encode()
+        return "p" + hmac.new(self._alias_key, pid.encode(), "sha256").hexdigest()[:12]
 
     def _all(self, sql: str, args=()) -> list[dict]:
         with self.lock:
@@ -294,7 +310,7 @@ class SkillStore:
     def seen(self, pid: str, name: str, mentor: bool, typed: bool = False) -> dict:
         """Whoever opens the page is on the list from then on.  A name typed in Gear's Settings replaces an empty one or the
         stand-in made from the e-mail address, never a name a person or a mentor chose."""
-        auto = pid.split("@")[0]
+        auto = stand_in(pid)
         now = time.time()
         with self.lock:
             row = self.db.execute("SELECT * FROM people WHERE id=?", (pid,)).fetchone()
@@ -307,7 +323,7 @@ class SkillStore:
             return dict(self.db.execute("SELECT * FROM people WHERE id=?", (pid,)).fetchone())
 
     def people(self) -> list[dict]:
-        return self._all("SELECT id, name, mentor, hidden, seen, first, last, slack, phone, interest, leader, role, adult, signs FROM people ORDER BY lower(name), id")
+        return self._all("SELECT id, name, mentor, hidden, seen, first, last, slack, interest, leader, role, adult, signs FROM people ORDER BY lower(name), id")
 
     def person(self, pid: str) -> dict:
         r = self._all("SELECT * FROM people WHERE id=?", (pid,))
@@ -328,7 +344,7 @@ class SkillStore:
                     raise HTTPException(409, f"someone else is already {name}: use a nickname, or add a middle initial to the first name")
                 kw["name"] = name
                 self._names.pop(pid, None)
-            cols = [c for c in ("first", "last", "name", "slack", "phone", "interest", "leader", "role", "adult", "signs") if c in kw]
+            cols = [c for c in ("first", "last", "name", "slack", "interest", "leader", "role", "adult", "signs") if c in kw]
             if cols:
                 self.db.execute(f"UPDATE people SET {', '.join(c + '=?' for c in cols)} WHERE id=?", (*[kw[c] for c in cols], pid))
                 self.db.commit()
@@ -338,7 +354,7 @@ class SkillStore:
             if self.taken(name, pid):
                 raise HTTPException(409, f"someone else is already called {name}: add a last initial, or a second letter of it")
             self._names.pop(pid, None)
-            first, last = split_name(name) if name != pid.split("@")[0] else ("", "")
+            first, last = split_name(name) if name != stand_in(pid) else ("", "")
             self.db.execute("""INSERT INTO people (id, name, first, last, added) VALUES (?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET
                                name=excluded.name, first=excluded.first, last=excluded.last, hidden=0""", (pid, name, first, last, time.time()))
             self.db.commit()
@@ -350,13 +366,13 @@ class SkillStore:
         hit = self._names.get(pid)
         if hit and now - hit[1] < 60 and hit[2] == mentor:
             return hit[0]
-        name = self.seen(pid, pid.split("@")[0], mentor)["name"] or pid.split("@")[0]
+        name = self.seen(pid, stand_in(pid), mentor)["name"] or stand_in(pid)
         self._names[pid] = (name, now, mentor)
         return name
 
     def names(self) -> dict[str, str]:
         """Every signed-in person's name by e-mail: what the other team sites ask for (GET /roster.json)."""
-        return {p["id"]: p["name"] or p["id"].split("@")[0] for p in self._all("SELECT id, name FROM people") if "@" in p["id"]}
+        return {p["id"]: p["name"] or stand_in(p["id"]) for p in self._all("SELECT id, name FROM people") if "@" in p["id"]}
 
     def taken(self, name: str, pid: str) -> bool:
         return bool(self._all("SELECT 1 FROM people WHERE lower(name)=lower(?) AND id<>?", (name, pid)))
@@ -480,6 +496,13 @@ def register(app: FastAPI, s, level_of, email_of) -> SkillStore:
     def tree_of_skills(tree_set: dict) -> dict[str, str]:
         return {sk["key"]: t["key"] for t in tree_set["trees"] for c in t["categories"] for sk in c["skills"]}
 
+    def resolve(who: dict, ids: list[str]) -> list[str]:
+        """People named by a page: a mentor's page uses e-mails, a student's (a leader's) page the aliases it was given."""
+        if who["mentor"]:
+            return ids
+        real = {store.alias(p["id"]): p["id"] for p in store.people()}
+        return [real.get(x, x) for x in ids]
+
     def visible_requests(who: dict, tree_set: dict) -> list[dict]:
         """Your own requests; for a mentor everyone's, for a leader those in the trees they sign off (never their own)."""
         tree_of = tree_of_skills(tree_set)
@@ -491,7 +514,7 @@ def register(app: FastAPI, s, level_of, email_of) -> SkillStore:
         """A student asks to have a skill signed off (or takes the request back).  A mentor, or a leader for that tree, can dismiss one."""
         who = me(request)
         skill, on = str(body.get("skill") or ""), bool(body.get("on", True))
-        pid = str(body.get("person") or who["id"])
+        pid = resolve(who, [str(body["person"])])[0] if body.get("person") else who["id"]
         _, tree_set = store.tree_set()
         tree_of = tree_of_skills(tree_set)
         if skill not in tree_of:
@@ -510,15 +533,19 @@ def register(app: FastAPI, s, level_of, email_of) -> SkillStore:
 
     @app.get("/api/skills/state")
     def state(request: Request):
-        """Everything the page needs in one answer: who you are, the trees, the people and everyone's progress."""
+        """Everything the page needs in one answer: who you are, the trees, the people and everyone's progress.  A mentor's page
+        names people by e-mail (mentors add and rename them); everyone else's by alias, so a student never sees another's address."""
         who = me(request)
         rev, tree_set = store.tree_set()
-        people = [{"id": p["id"], "name": p["name"] or p["id"].split("@")[0], "mentor": is_mentor(p), "hidden": bool(p["hidden"])}
+        people = [{"id": p["id"], "name": p["name"] or stand_in(p["id"]), "mentor": is_mentor(p), "hidden": bool(p["hidden"])}
                   for p in store.people()]
+        progress, requests = store.progress(), visible_requests(who, tree_set)
         if not who["mentor"]:
-            people = [p for p in people if not p["hidden"]]
-        return {"me": who, "rev": rev, "set": tree_set, "people": people, "progress": store.progress(),
-                "requests": visible_requests(who, tree_set)}
+            people = [{**p, "id": store.alias(p["id"])} for p in people if not p["hidden"]]
+            progress = {store.alias(k): v for k, v in progress.items()}
+            requests = [{**r, "person": store.alias(r["person"])} for r in requests]
+            who = {**who, "id": store.alias(who["id"])}
+        return {"me": who, "rev": rev, "set": tree_set, "people": people, "progress": progress, "requests": requests}
 
     @app.put("/api/skills/me")
     def rename_me(request: Request, body: dict = Body(...)):
@@ -528,7 +555,7 @@ def register(app: FastAPI, s, level_of, email_of) -> SkillStore:
         name = _text(body.get("name"), 40)
         if not name:
             raise HTTPException(400, "a name, please")
-        if not who["mentor"] and who["name"] != who["id"].split("@")[0]:
+        if not who["mentor"] and store.person(who["id"])["first"]:          # a first name on the list: the name is set
             raise HTTPException(403, f"your name is already set to {who['name']}: ask a mentor to change it")
         store.patch_person(who["id"], name, None)
         return {"ok": True, "name": name}
@@ -549,6 +576,7 @@ def register(app: FastAPI, s, level_of, email_of) -> SkillStore:
         if status not in ("", *STATUSES):
             raise HTTPException(400, "status is complete, in-progress or empty (not started)")
         people, skills = [str(x) for x in body.get("people") or []], [str(x) for x in body.get("skills") or []]
+        people = resolve(who, people)
         if not people or not skills:
             raise HTTPException(400, "choose at least one person and one skill")
         if len(people) > 200 or len(skills) > 200 or len(people) * len(skills) > 4000:
@@ -556,7 +584,7 @@ def register(app: FastAPI, s, level_of, email_of) -> SkillStore:
         known = {p["id"]: p for p in store.people()}
         for p in people:
             if p not in known:
-                raise HTTPException(400, f"{p} is not on the list of people")
+                raise HTTPException(400, "someone chosen is not on the list of people: reload the page")
             if is_mentor(known[p]):
                 raise HTTPException(400, f"{known[p]['name'] or p} is a mentor: skills are signed off for students")
         _, tree_set = store.tree_set()
@@ -600,7 +628,7 @@ def register(app: FastAPI, s, level_of, email_of) -> SkillStore:
         pid, name = str(body.get("email") or "").strip().lower(), _text(body.get("name"), 40)
         if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", pid) or len(pid) > 120:
             raise HTTPException(400, "the person's sign-in e-mail, please (it is how their progress finds them when they sign in)")
-        store.add_person(pid, name or pid.split("@")[0])
+        store.add_person(pid, name or stand_in(pid))
         return {"ok": True}
 
     @app.patch("/api/skills/people")
@@ -627,17 +655,19 @@ def register(app: FastAPI, s, level_of, email_of) -> SkillStore:
     def category(p: dict) -> str:
         return "mentor" if is_mentor(p) else "leader" if p["leader"] else "student"
 
-    def roster_row(p: dict) -> dict:
-        return {"id": p["id"], "first": p["first"] or p["name"] or p["id"].split("@")[0], "last": p["last"], "name": p["name"],
-                "slack": p["slack"], "phone": p["phone"], "interest": p["interest"], "role": p["role"] if p["leader"] else "", "category": category(p),
+    def roster_row(p: dict, show_email: bool = True) -> dict:
+        """One person on the roster.  Only a mentor, and the person themselves, see the e-mail; anyone else gets the alias."""
+        return {"id": p["id"] if show_email else store.alias(p["id"]), "first": p["first"] or p["name"] or stand_in(p["id"]),
+                "last": p["last"], "name": p["name"], "slack": p["slack"], "interest": p["interest"], "role": p["role"] if p["leader"] else "", "category": category(p),
                 "signs_off": signs_off(p), "signs": signed_trees(p) if p["leader"] else []}
 
     @app.get("/roster/people", include_in_schema=False)
     def roster_people(request: Request):
         email = roster_call(request)
         me_row = next((p for p in store.people() if p["id"] == email), None)
-        people = [roster_row(p) for p in store.people() if "@" in p["id"] and not p["hidden"]]
-        return {"me": {"id": email, "mentor": bool(me_row and signs_off(me_row)), "auto": bool(me_row and not me_row["first"])}, "people": people,
+        boss = bool(me_row and signs_off(me_row))
+        people = [roster_row(p, boss or p["id"] == email) for p in store.people() if "@" in p["id"] and not p["hidden"]]
+        return {"me": {"id": email, "mentor": boss, "auto": bool(me_row and not me_row["first"])}, "people": people,
                 "trees": [{"key": t["key"], "name": t["name"]} for t in store.tree_set()[1].get("trees", [])]}
 
     @app.post("/roster/edit", include_in_schema=False)
@@ -653,8 +683,6 @@ def register(app: FastAPI, s, level_of, email_of) -> SkillStore:
         kw = {}
         if "slack" in body:
             kw["slack"] = clean_slack(body["slack"])
-        if "phone" in body:
-            kw["phone"] = clean_phone(body["phone"])
         if "interest" in body:
             kw["interest"] = clean_interest(body["interest"])
         if "signs" in body:
@@ -714,8 +742,6 @@ def register(app: FastAPI, s, level_of, email_of) -> SkillStore:
         kw = {}
         if body.get("slack"):
             kw["slack"] = clean_slack(body["slack"])
-        if body.get("phone"):
-            kw["phone"] = clean_phone(body["phone"])
         if body.get("interest"):
             kw["interest"] = clean_interest(body["interest"])
         if "signs" in body:
@@ -727,7 +753,7 @@ def register(app: FastAPI, s, level_of, email_of) -> SkillStore:
         kw.update(placed(body, True, None))
         if first:
             kw["first"], kw["last"] = first, last          # the last name in full, if the mentor typed it so
-        store.add_person(pid, short_name(first, last) if first else pid.split("@")[0])     # refuses a name already taken
+        store.add_person(pid, short_name(first, last) if first else stand_in(pid))     # refuses a name already taken
         store.set_details(pid, **kw)
         return {"ok": True, "person": roster_row(store.person(pid))}
 

@@ -251,6 +251,7 @@ How they connect:
 - No real people's data in code, tests or a public repository: tests use `example.org` and made-up names. **The data in this download
   is real** (names, e-mails, scouting notes, invoices): never commit it, paste it into an issue, or use it as test data.
 - Gear blacks out phone numbers and street addresses in stored invoices; the roster has no phone numbers. Keep it that way.
+- Pages show other people by name (first name, last initial), never by e-mail; only mentors see e-mail addresses.
 
 ## Starting from this download
 

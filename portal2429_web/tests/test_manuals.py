@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from portal_web.app import Settings, create_app  # noqa: E402
 
-ANA, BEN, COACH = "ana@lacanadaengineeringclub.org", "ben@lacanadaengineeringclub.org", "coach@lacanadaengineeringclub.org"
+ANA, BEN, COACH = "ana@example.org", "ben@example.org", "coach@example.org"
 PDF = b"%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n"
 
 
@@ -89,6 +89,7 @@ def test_add_list_view_and_download(c):
     assert r.status_code == 200, r.text
     m = r.json()
     assert (m["title"], m["category"], m["note"], m["by_name"], m["can_edit"]) == ("Bandsaw", "Build", "Blade change on page 14", "Ana R", True)
+    assert "@" not in str(items(c, BEN)), "who added it shows by name, never by e-mail"
     assert [f["name"] for f in m["files"]] == ["Bandsaw manual.pdf"] and m["files"][0]["kind"] == "PDF"
     listed = items(c, BEN)
     assert [i["title"] for i in listed] == ["Bandsaw"] and not listed[0]["can_edit"]
