@@ -220,7 +220,8 @@ setting. The settings that must agree between apps are:
 | `TUNNEL_TOKEN` | `tunnel2429/` only | The Cloudflare Tunnel's token (never in an app's `.env`) |
 | `TBA_AUTH_KEY` | Gear (Pit2429), Scout, Scope | The Blue Alliance read key; Gear also takes `NEXUS_API_KEY`, Scout and Scope `MATCH13_API_KEY` |
 
-**Backups:** each app's data is one folder on the server (`DATA_PATH`): copy or snapshot it. For a copy of your own, a mentor
+**Backups:** each app's data is one folder on the server (`DATA_PATH`): copy or snapshot it. On the team's server a nightly
+script does that ([`tools/team2429-snapshot`](tools/team2429-snapshot) is a copy of it). For a copy of your own, a mentor
 presses **Download everything** on the portal's home page: one zip of every site's data and code, with a `README.md` (what is in
 it, how to put a site back) and a `CLAUDE.md` (the system, its conventions and every database's tables, for rebuilding or changing
 the sites). Each site's folder in it holds that site's own backup zip: Gear's **Export everything**, Scout's and Scope's backups

@@ -1,0 +1,23 @@
+#!/bin/bash
+# Consistent copy of the team apps' data, pulled nightly by the NAS.  Runs on the server, from cron, before that pull.
+#
+# This is the repository's copy of the server's script.  The only difference: the server's has its own folder written in, and this one
+# reads it from TEAM2429_ROOT (the folder that holds data/ and snap/), because server paths stay out of this public repository.
+# To install this copy:  sudo install -m 755 team2429-snapshot /usr/local/bin/  and put TEAM2429_ROOT in the cron line:
+#     30 2 * * * TEAM2429_ROOT=/path/to/team2429 /usr/local/bin/team2429-snapshot
+#
+# A new app that stores data: add its folder's name to the "for app in" line, here and on the server, or it is not backed up.
+set -euo pipefail
+ROOT="${TEAM2429_ROOT:?set TEAM2429_ROOT to the folder that holds data/ and snap/}"
+SRC="$ROOT/data"
+DST="$ROOT/snap"
+for app in gear manuals scope scout; do
+  mkdir -p "$DST/$app"
+  rsync -a --delete --exclude='*.db' --exclude='*.db-wal' --exclude='*.db-shm' --exclude='*.db-journal' "$SRC/$app/" "$DST/$app/"
+  find "$SRC/$app" -name '*.db' -type f | while read -r db; do
+    rel="${db#$SRC/$app/}"
+    mkdir -p "$DST/$app/$(dirname "$rel")"
+    sqlite3 "$db" ".backup '$DST/$app/$rel'"
+  done
+done
+date > "$DST/LAST_SNAPSHOT"

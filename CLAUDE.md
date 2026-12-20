@@ -17,7 +17,7 @@ on the team server behind Cloudflare Access and a Cloudflare Tunnel.
 | `scope2429/` | copy of the desktop Scope2429 | **do not edit here**: change it in FRC2429_2026 and run `tools/sync_scope2429.py` |
 | `scope2429_robots/` | the robot finder for Scope2429 Web (`worker.py`, its own image, compose profile `robots`) | runs AGPL-3.0 models: none of its code or models may go into `scope2429/` or `scope2429_web/` (a test checks); they share only `<data>/robots_jobs`. `helpers/` and `camera_refs/` are copies, like `scope2429/` |
 | `tunnel2429/` | the team's one Cloudflare Tunnel (`cloudflared`) | reaches each app by container name (`portal:8030`, `gear:8020`, `scout:8010`, `scope:8000`) on the external Docker network `team2429`; app ports are published to `127.0.0.1` only |
-| `tools/` | `pack.sh` (pack for the server), `sync_scope2429.py` | |
+| `tools/` | `pack.sh` (pack for the server), `sync_scope2429.py`, `team2429-snapshot` (copy of the server's nightly backup script) | |
 
 ## Commands
 
@@ -35,12 +35,24 @@ ALLOW_NO_AUTH=1 python -m uvicorn gear_web.app:create_app --factory --reload --p
 
 Run the app's whole test suite after every change and report the count. Tests use no network and made-up data.
 
-Deploying needs the user's SSH and sudo on the server: give them the commands, never run them.
+Deploying needs the user's SSH on the server: give them the commands, never run them.
 
 ```bash
 tools/pack.sh gear2429_web scout2429_web     # leaves out .env, data, venvs, vendors/, *.tgz
-scp /tmp/team2429.tgz <user>@<server>:/tmp/  # then on the server: sudo tar -xzf ..., sudo docker compose up -d --build per app
+scp /tmp/team2429.tgz <user>@<server>:/tmp/  # then on the server: tar -xzf ..., docker compose up -d --build per app
 ```
+
+## The server
+
+Addresses, accounts and paths are in the git-ignored `NAS_NOTES.local.md`: read it before giving deploy commands.
+
+- **Never edit live code on the server.** Change it in git, then deploy.
+- **Never overwrite a server `.env`, and keep each at mode `600`:** other accounts can read the code folder.
+- **Scope:** `docker compose --profile robots up -d --build`; without the profile the robot finder is not updated. The server's
+  `.env` sets `COMPOSE_FILE` to add `docker-compose.gpu.yml`. `-f docker-compose.yml` alone silently puts the finder on the CPU.
+- **The GPU is shared, and only the robot finder uses it** (rendering is on the CPU). Check `nvidia-smi` before long jobs.
+- **Backups:** a new app's data folder must be added to the `for app in ...` line of the nightly `team2429-snapshot`, on the
+  server and in its copy in `tools/`.
 
 ## How the code is laid out
 
