@@ -3,12 +3,14 @@ Where the uploaded logs live.
 
     <data>/logs/<id>/<name>.wpilog       the log (id = first 16 hex of its SHA-256, so uploading the same file twice is one entry)
     <data>/logs/<id>/console_*.log       the robot's console file, if uploaded (Scope2429 finds it next to the log)
+    <data>/logs/<id>/robots.json         where the other robots were, found in the match video on a laptop, if uploaded
     <data>/logs/<id>/hoot/*.hoot         the CTRE device logs (one per CAN bus), if uploaded
     <data>/reports/<id>.html             the detailed match report, kept so the archive opens it without reading the log again
     <data>/reports/<id>.png              its one-page picture (the summary people open first, made for Slack)
     <data>/meta/<id>.json                what the site knows about it: title, match, YouTube link, MP4 state
     <data>/videos/<id>.mp4               a rendered video
     <data>/tmp/                          uploads in progress
+    <data>/robots_jobs/                  requests to the robot finder and its answers (finder.py), and its models
 
 Nothing here trusts a client-supplied name or path: the id is a hash, file names are reduced to a safe set of characters, and every
 path is checked to stay inside the data directory.
@@ -67,6 +69,7 @@ class StorageFull(RuntimeError):
 
 
 MAX_HOOTS = 4            # .hoot files one match may hold (a robot has one per CAN bus: one or two)
+MAX_ROBOTS_BYTES = 4 * 1024 * 1024       # a robot positions file is about 150 KB
 MAX_CONSOLES = 4         # console logs one match may hold
 
 
@@ -82,7 +85,7 @@ class LogStore:
         self.max_bytes = max_bytes
         self.max_console_bytes = min(max_console_bytes, max_bytes)      # a console log is text: far smaller than a robot log
         self.min_free_bytes = min_free_bytes                            # 0 = never refuse for space
-        for sub in ("logs", "meta", "videos", "reports", "tmp"):
+        for sub in ("logs", "meta", "videos", "reports", "tmp", "robots_jobs"):
             (self.root / sub).mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
 
@@ -109,6 +112,10 @@ class LogStore:
     def clip_path(self, log_id: str) -> Path:
         """The match clip an admin uploaded (Scope2429's cut from the day stream), used in place of a YouTube video."""
         return self._dir(log_id) / "clip.mp4"
+
+    def robots_path(self, log_id: str) -> Path:
+        """The other robots' positions (Scope2429's field_robots.py), shown on the replay's field."""
+        return self._dir(log_id) / "robots.json"
 
     def report_path(self, log_id: str) -> Path:
         self._dir(log_id)
@@ -266,6 +273,32 @@ class LogStore:
         finally:
             tmp.unlink(missing_ok=True)
         return size
+
+    def save_robots(self, log_id: str, fileobj, parse) -> dict:
+        """Keep an uploaded robot positions file once `parse` (field_robots.parse) accepts it and it was made from this very log.  Returns
+        what it holds.  Raises UploadError."""
+        if not self._dir(log_id).is_dir():
+            raise KeyError(log_id)
+        self.check_space()
+        data = fileobj.read(MAX_ROBOTS_BYTES + 1)
+        if len(data) > MAX_ROBOTS_BYTES:
+            raise UploadError(f"file is larger than the {MAX_ROBOTS_BYTES // (1024 * 1024)} MB limit")
+        try:
+            found = parse(data)
+        except ValueError as e:
+            raise UploadError(str(e))
+        if found["log"] != log_id:                                 # the log's hash is both the match's id here and what the file names
+            raise UploadError("these robot positions were made from another robot log, not this match's")
+        tmp = self.root / "tmp" / f"{uuid.uuid4().hex}.part"
+        try:
+            tmp.write_bytes(data)
+            shutil.move(str(tmp), str(self.robots_path(log_id)))
+        finally:
+            tmp.unlink(missing_ok=True)
+        return found
+
+    def delete_robots(self, log_id: str) -> None:
+        self.robots_path(log_id).unlink(missing_ok=True)
 
     def delete_clip(self, log_id: str) -> None:
         self.clip_path(log_id).unlink(missing_ok=True)

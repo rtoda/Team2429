@@ -68,7 +68,7 @@ SCALARS = {
 CAN_BUSES = (("can_s0", "swerve drive Krakens"), ("can_s1", "swerve turn SparkFlex"), ("can_s2", "shooter, intake, PDH"))
 for _bus, _ in CAN_BUSES:
     for _key, _name in (("util", "utilization"), ("busoff", "bus_off_count"), ("txfull", "tx_full_count"),
-                        ("rxerr", "rx_errors"), ("txerr", "tx_errors")):
+                        ("rxerr", "rx_errors"), ("txerr", "tx_errors"), ("tutil", "teensy_utilization")):
         SCALARS[f"{_bus}_{_key}"] = SD + f"CAN/{_bus}/{_name}"
 SCALARS["can_phx_util"] = SD + "CAN/can_s0/phoenix_utilization_raw"      # Phoenix's own number for can_s0, as it returns it
 SCALARS["battery_id"] = SD + "RobotStatus/battery/active"                # a string, '?' until picked (console_file.battery_for_log)
@@ -86,6 +86,22 @@ def can_util_scale(tel) -> float:
         if s is not None and len(s):
             top = max(top, float(np.nanmax(np.abs(s.numeric()))))
     return 100.0 if 0.0 < top <= 1.0 else 1.0
+
+
+def can_util(tel, bus):
+    """(series, scale, source) for one bus's CAN utilization in percent.  The Teensy's measurement when the log has it
+    (`<bus>/teensy_utilization`, published by comp_system_core/subsystems/teensy.py for the bus its CAN terminal is wired
+    to, TeensyConstants.k_can_bus): it counts every frame on the wire, as a bus analyzer does.  Otherwise the robot's own
+    reading, scaled by can_util_scale().  That one is Phoenix's bus_utilization, and on 2026-12-13 it did NOT convert to
+    percent on any bus (comp_system_core/docs/can_utilization_2026-12-13.md): use it for shape, not size.
+    source is 'teensy', 'robot' or None (nothing logged for this bus)."""
+    s = tel.by_key.get(f"{bus}_tutil")
+    if s is not None and len(s):
+        return s, 1.0, "teensy"
+    s = tel.by_key.get(f"{bus}_util")
+    if s is not None and len(s):
+        return s, can_util_scale(tel), "robot"
+    return None, 1.0, None
 
 
 POSES = {

@@ -140,6 +140,8 @@ How it works, so you know what to trust:
 5. **Render MP4.** By default the file goes to `<logs folder>/videos/<log name>_sidebyside.mp4` (`_dashboard.mp4` without a video).
    * Compact makes a 1280×720 file. Standard makes 1920×1080. Large is the 1920×1080 layout scaled up to 2560×1440. Expect tens of MB for a full match at Standard.
 
+**Videos that run slow.** Some match videos run about 1 % slow against the robot's log, so a sync that is right at the start would be over 1.5 s off at the end. Scope2429 measures this from the match clock on the screen, the first time it loads a log with that video (about 15 s, once per video), and corrects the preview and the rendered picture and sound. After an auto-sync the sync line says so when a video needed it. A video without a readable match clock is played as it is.
+
 The offset, URL and title are saved for each log, so you can render a log again later without syncing it again.
 
 **match13 key / Match odds** (in the match video box): with a match13.com API key, the row under the video controls shows match13's forecast for a qualification or playoff match (predicted score for each alliance and our chance to win) and, once the match is played and a TBA key is given, the final score. It is looked up by itself when such a log loads; **Match odds** asks again.

@@ -33,6 +33,7 @@ import core  # noqa: E402  (Scope2429's log reader / renderer)
 import dash  # noqa: E402
 import arrows as arrows_mod  # noqa: E402  (the lit hub arrows: the start of a match in its video)
 import console_file as console_mod  # noqa: E402  (the robot's console log)
+import field_robots as robots_mod  # noqa: E402  (the other robots' positions on the field)
 import hoot as hoot_mod  # noqa: E402  (CTRE hoot conversion and clock alignment)
 import webcast as webcast_mod  # noqa: E402  (match video: the sound + match-clock sync)
 import report as report_mod  # noqa: E402
@@ -229,10 +230,29 @@ def forget_hoot_cache(hoot_paths) -> None:
             f.unlink(missing_ok=True)
 
 
+def load_robots(path, ml):
+    """The other robots of a match from its uploaded positions file, or None (no file, or one that cannot be read: the replay works without)."""
+    try:
+        return robots_mod.load(path, ml) if path and os.path.exists(path) else None
+    except (OSError, ValueError):
+        return None
+
+
 class Entry:
     def __init__(self, renderer, ml, hoot=None) -> None:
         self.renderer, self.ml, self.hoot = renderer, ml, hoot
         self.lock = threading.Lock()
+        self._robots = None                                      # which positions file is shown: (its time, size), None = none
+
+    def show_robots(self, path) -> None:
+        """Draw the robots of this file (None: no robots); read again only when the file has changed."""
+        try:
+            st = os.stat(path) if path else None
+        except OSError:
+            st = None
+        stamp = (st.st_mtime_ns, st.st_size) if st else None
+        if stamp != self._robots:
+            self.renderer.gui.others, self._robots = load_robots(path, self.ml) if stamp else None, stamp
 
 
 class Replay:
@@ -242,9 +262,10 @@ class Replay:
         self._entries: "OrderedDict[tuple, Entry]" = OrderedDict()
         self._build_lock = threading.Lock()
 
-    def entry(self, log_id: str, path, title: str, red_left: bool = True, hoot_wpilogs=(), battery: str = "") -> Entry:
+    def entry(self, log_id: str, path, title: str, red_left: bool = True, hoot_wpilogs=(), battery: str = "", robots=None) -> Entry:
         """The loaded log + dashboard.  hoot_wpilogs: the converted hoots (see convert_hoots); a hoot that will not load is left out.
-        battery: the battery id picked for the log (shown in the dashboard's PDH panel and heading the report's battery section)."""
+        battery: the battery id picked for the log (shown in the dashboard's PDH panel and heading the report's battery section).
+        robots: the match's uploaded robot positions file, if any; added or removed without building the dashboard again."""
         key = (log_id, bool(red_left), tuple(hoot_wpilogs))
         with self._build_lock:                                   # two requests for a new log build it once, not twice
             e = self._entries.get(key)
@@ -264,6 +285,7 @@ class Replay:
             self._entries.move_to_end(key)
         e.renderer.title = title                                 # editable without rebuilding
         e.renderer.battery = battery or ""
+        e.show_robots(robots)
         return e
 
     def drop(self, log_id: str) -> None:

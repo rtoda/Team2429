@@ -264,12 +264,12 @@ class DashRenderer:
     STRIP_H = 15
     CAN_AXES = (5, 10, 25, 50, 100)        # the CAN plot's top, the smallest of these that fits the data: a healthy bus is a few percent
 
-    def _can_axis(self, tel, scale):
+    def _can_axis(self, tel):
         """(top, gridlines) for the CAN utilization plot."""
         top = 0.0
         for bus, _ in T.CAN_BUSES:
-            s = tel.by_key.get(f"{bus}_util")
-            if s is not None and len(s):
+            s, scale, _src = T.can_util(tel, bus)
+            if s is not None:
                 top = max(top, float(np.nanmax(s.numeric())) * scale)
         y1 = next((a for a in self.CAN_AXES if a >= top * 1.15), 100)
         return y1, [0, y1 / 2, y1]
@@ -589,7 +589,7 @@ class DashRenderer:
         pw = 860 if live else self.LOG_PLOT_W
         pv = Plot((50, top + 34, pw, self.PLOT_H), tl, th_, 5, 13, [6, 9, 12], "{:g}", xticks=xt)
         pa = Plot((50, top + 34 + self.PLOT_H + 20, pw, self.PLOT_H), tl, th_, 0, 240, [0, 100, 200], "{:g}", xticks=xt)
-        cy1, cgrid = self._can_axis(tel, T.can_util_scale(tel))
+        cy1, cgrid = self._can_axis(tel)
         pc = Plot((50, 354, pw, 40), tl, th_, 0, cy1, cgrid, "{:g}", xticks=xt)      # CAN bus utilization, percent
         pt = Plot((1634, 38, 270, 192), tlt, th_, 20, 80, [20, 40, 60, 80], "{:g}", xticks=xtt)
         if not live:                                  # live plots are redrawn every frame (see _live_plots)
@@ -618,19 +618,18 @@ class DashRenderer:
             if dt_ is not None:
                 pa.line(im, dt_ - a0, dv_, HOOT_C, 1)
                 put(im, "swerve drive (CTRE hoot)", 112, pa.y + 13, 0.42, HOOT_C)
-        # CAN bus utilization: one line per bus, from the robot's helpers/can_monitor.py (older logs have none)
-        scale = T.can_util_scale(tel)
+        # CAN bus utilization: one line per bus.  The Teensy's measurement for the bus it is wired to (thick, "Teensy" in
+        # the label), the robot's own helpers/can_monitor.py reading for the others (older logs have none) - see T.can_util
         lx = 56
-        if any(len(tel.by_key.get(f"{b}_util") or []) for b, _ in T.CAN_BUSES) or live:
+        if any(T.can_util(tel, b)[0] is not None for b, _ in T.CAN_BUSES) or live:
             label("pdh_can", "% busy:", lx, pc.y + 12, DIM, 0.36)
             lx += 52
             for bus, what in T.CAN_BUSES:
                 col = self.CAN_COL[bus]
-                if not live:
-                    s = tel.by_key.get(f"{bus}_util")
-                    if s is not None and len(s):
-                        pc.line(im, rel(s), s.numeric() * scale, col, 1)
-                lab = f"{bus} {what}"
+                s, scale, src = T.can_util(tel, bus)
+                if not live and s is not None:
+                    pc.line(im, rel(s), s.numeric() * scale, col, 2 if src == "teensy" else 1)
+                lab = f"{bus} {what}" + (" (Teensy)" if src == "teensy" else "")
                 label("pdh_can", lab, lx, pc.y + 12, col, 0.36)
                 lx += int(len(lab) * 6.2) + 14
         else:
@@ -962,7 +961,7 @@ class DashRenderer:
         for key in keys:
             p = self.plots[key]
             if key == "pdh_can":
-                p.y1, p.grid = self._can_axis(tel, T.can_util_scale(tel))      # follows the data as it arrives
+                p.y1, p.grid = self._can_axis(tel)      # follows the data as it arrives
             p.frame(im)
             for text, x, y, col, sc in self.plot_labels.get(key, ()):
                 put(im, text, x, y, sc, col)
@@ -977,11 +976,11 @@ class DashRenderer:
                 self._pdh_strip_frames(im, p)
                 self._pdh_marks(im, self.plots["pdh_v"], p, t, t - self.PDH_WIN, t)
             elif key == "pdh_can":
-                scale = T.can_util_scale(tel)
                 for bus, _what in T.CAN_BUSES:
-                    s = tel.by_key.get(f"{bus}_util")
-                    if s is not None and len(s):
-                        self._live_line(im, p, s, t, self.CAN_COL[bus], 1, fn=lambda v, k=scale: v * k, win=self.PDH_WIN)
+                    s, scale, src = T.can_util(tel, bus)
+                    if s is not None:
+                        self._live_line(im, p, s, t, self.CAN_COL[bus], 2 if src == "teensy" else 1,
+                                        fn=lambda v, k=scale: v * k, win=self.PDH_WIN)
             else:
                 for sk, thick, dim in (("temp_drive", 2, 1.0), ("temp_turn", 1, 0.6)):
                     s = tel.by_key.get(sk)

@@ -1,0 +1,14 @@
+# The robot finder on an NVIDIA GPU.  Needs the NVIDIA driver and the NVIDIA Container Toolkit on the server (nvidia-smi must work there).
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml --profile robots up -d --build
+services:
+  robots:
+    build:
+      args:
+        ONNX: "onnxruntime-gpu[cuda,cudnn]"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

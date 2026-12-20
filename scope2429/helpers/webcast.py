@@ -15,6 +15,7 @@ only that stretch and lines it up with the robot log, so a match video can be ma
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -865,6 +866,88 @@ def clip_matches(items, days, cal=None, progress=None, workers=3, cancel=None, c
         for k, r in ex.map(one, list(items)):
             out[k] = r
     return out
+
+
+RATE_VERSION = 1
+RATE_WINDOWS = (30.0, 62.0, 135.0)      # seconds after auto start at which RATE_WINDOW_S of video are looked at, all inside teleop
+RATE_WINDOW_S = 12.0
+RATE_CLEAR = 0.9                        # a match clock that ticks clearly scores 0.99, a wide shot without one got 0.83
+TELEOP_S = 140.0
+
+
+def clock_rate(video, ml, offset, compute=True) -> float:
+    """Seconds of video that pass in one second of the robot's log.  1.0 for most videos, but some run slow: 2026cascmp Q7 and 2026dal Q13 by
+    1 %, so a sync that is right at auto start was over 1.5 s off at the end of the match.  Measured from how often the match clock on the screen
+    ticks (_video_tick), corrected by how long the log says the 140 s of teleop were.  1.0 when the clock cannot be seen or the difference
+    is under 0.1 %.  The measurement is kept in the cache folder; with compute=False only a kept one is used (the preview runs on the UI thread)."""
+    if not video or not ml.has_match or not os.path.exists(video):
+        return 1.0
+    keep = core.CACHE_DIR / f"{Path(video).stem}_clock.json"
+    size = os.path.getsize(video)
+    try:
+        d = json.loads(keep.read_text(encoding="utf-8-sig"))
+        if d["version"] != RATE_VERSION or d["size"] != size or (d["clear"] < RATE_CLEAR and abs(d["offset"] - offset) > 1.0):
+            d = None                                    # (a clock not found may only mean the offset was wrong then)
+    except (OSError, ValueError, KeyError):
+        d = None
+    if d is None:
+        if not compute:
+            return 1.0
+        tick, clear = _video_tick(video, offset)
+        d = {"version": RATE_VERSION, "size": size, "offset": offset, "tick": tick, "clear": clear}
+        try:
+            keep.parent.mkdir(parents=True, exist_ok=True)
+            keep.write_text(json.dumps(d), encoding="utf-8")
+        except OSError:
+            pass
+    if d["clear"] < RATE_CLEAR:
+        return 1.0
+    teleop = (ml.teleop_end - ml.teleop_start) / TELEOP_S if ml.teleop_end and ml.teleop_start else 1.0
+    rate = d["tick"] / (teleop if abs(teleop - 1.0) < 0.02 else 1.0)        # a log that ends early says nothing about the clock
+    return rate if abs(rate - 1.0) >= 0.001 else 1.0
+
+
+def _video_tick(video, offset):
+    """(seconds of video between two ticks of the broadcast's match clock, how clearly it ticks 0-1).  The clock is not looked for at a fixed place:
+    it is whatever in the top fifth of the picture changes once a second, in nearly every second."""
+    import cv2
+    import numpy as np
+    cap = cv2.VideoCapture(str(video))
+    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    times, rows, windows = [], [], []
+    for k, w in enumerate(RATE_WINDOWS):
+        first = int(max(0.0, offset + w) * fps)
+        cap.set(cv2.CAP_PROP_POS_FRAMES, first)
+        prev = None
+        for i in range(int(RATE_WINDOW_S * fps)):
+            ok, f = cap.read()
+            if not ok:
+                break
+            g = cv2.cvtColor(f[:f.shape[0] // 5], cv2.COLOR_BGR2GRAY)
+            if prev is not None:
+                d = cv2.absdiff(g, prev)
+                d[d < 40] = 0                           # a digit on its plain box changes strongly, the crowd does not
+                rows.append(cv2.resize(d, (g.shape[1] // 8, g.shape[0] // 8), interpolation=cv2.INTER_AREA))
+                times.append((first + i) / fps)
+                windows.append(k)
+            prev = g
+    cap.release()
+    if not rows:
+        return 1.0, 0.0
+    e, t, windows = np.array(rows, np.float32).reshape(len(rows), -1), np.array(times), np.array(windows)
+    busy = np.zeros(e.shape[1], bool)
+    for shift in (0.0, 0.5):                            # twice: a tick on the edge of the one-second bins leaves some of them empty
+        bins = np.floor(t + shift).astype(int) + 100000 * windows
+        ids, n = np.unique(bins, return_counts=True)
+        busy |= np.mean([e[bins == b].max(0) > 5 for b in ids[n > 0.9 * fps]], axis=0) > 0.8
+    e = e[:, busy]
+    if not e.shape[1]:
+        return 1.0, 0.0
+    best = (0.0, 1.0)
+    for tick in np.arange(0.98, 1.0201, 0.0002):
+        c = np.abs(np.exp(2j * np.pi * t / tick) @ e) / (e.sum(0) + 1e-6)
+        best = max(best, (float(c.max()), float(tick)))
+    return best[1], best[0]
 
 
 AGREE_S = 0.15          # the match clock and the hub arrows are said to agree when they are this close

@@ -90,6 +90,13 @@
             <progress id="prog" max="1" value="0" hidden></progress>
             <div class="msg dim" id="rendermsg"></div>
           </section>
+          <section class="step" id="findstep" hidden>
+            <h3>Other robots on the field</h3>
+            <div class="dim">Finds the other five robots in the match video and shows their team numbers and movement on the dashboard's field. It takes several minutes or more; the page does not need to stay open. Render the MP4 again afterwards.</div>
+            <div class="row"><button id="findrobots" class="secondary">Find the other robots</button><button id="stopfind" class="secondary" hidden>Cancel</button></div>
+            <progress id="findprog" max="1" value="0" hidden></progress>
+            <div class="msg dim" id="findmsg"></div>
+          </section>
         </div>
         <div class="card">
           <h2>Match odds</h2>
@@ -133,6 +140,13 @@
             <span class="msg" id="clipmsg"></span>
           </div>
           <div class="dim">The clip is the match video Scope2429 cut from the day stream, for a match with no video of its own. The renderer uses it instead of YouTube, with the offset set on this page (the video time at which autonomous starts), or run Auto-sync.</div>
+          <div class="row">
+            <label class="btn" for="robotsfile">Upload robot positions (.robots.json)</label>
+            <input id="robotsfile" type="file" accept=".json,application/json" hidden>
+            <button id="delrobots" class="secondary danger" hidden>Delete positions</button>
+            <span class="msg" id="robotsmsg"></span>
+          </div>
+          <div class="dim">Shows the other robots on the field with their team numbers. Normally the server finds them (Find the other robots, on the MP4 side of this page); this is for a file made with the desktop Scope2429.</div>
           <div class="row"><button id="del" class="danger">Delete this match</button></div>
         </div>
       </div>

@@ -1,0 +1,5 @@
+# the same OpenCV / NumPy pair as Scope2429 Web.  onnxruntime itself is chosen in the Dockerfile: for the CPU or for an NVIDIA GPU
+numpy==2.2.6
+opencv-python-headless==4.12.0.88
+# not pinned: YouTube changes break old versions, so a rebuild (--no-cache) picks up the fix
+yt-dlp[default]

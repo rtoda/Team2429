@@ -209,6 +209,31 @@ $("render").addEventListener("click", async () => {
 });
 $("cancel").addEventListener("click", async () => { await fetch(api("/render"), { method: "DELETE" }); });
 
+// ---------------------------------------------------------------- the other robots, found in the video by a separate program on the server
+let findTimer = null;
+async function pollFind() {
+  clearTimeout(findTimer);
+  const r = await fetch(api("/robots/find"));
+  if (!r.ok) return;
+  const s = await r.json(), busy = s.status === "queued" || s.status === "running", msg = $("findmsg");
+  const there = (meta.robot_finder || {}).running;
+  $("findstep").hidden = !(there || busy || s.status === "failed");
+  $("findprog").hidden = !busy; $("findprog").value = s.progress || 0;
+  $("stopfind").hidden = !busy || locked; $("findrobots").disabled = busy || locked || !there;
+  msg.className = "msg " + (s.status === "done" ? "ok" : s.status === "failed" ? "bad" : "dim");
+  const shown = Object.entries(s.shown || {}).filter(([team]) => team !== "2429").map(([team, share]) => `${team} ${Math.round(share * 100)}%`).join(", ");
+  msg.textContent = busy ? s.message || s.status : s.status === "done" ? `Found. Shown for this share of the match: ${shown}. Render the MP4 again to see them there.` : s.status === "failed" ? `Failed: ${s.message}` : "";
+  if (busy) findTimer = setTimeout(pollFind, 4000);
+  else if (s.status === "done" && !meta.robots_ready) { await refreshMeta(); adminState(); dataChanged(); }
+}
+$("findrobots").addEventListener("click", async () => {
+  const r = await fetch(api("/robots/find"), { method: "POST" });
+  if (!r.ok) { const j = await r.json().catch(() => ({})); $("findmsg").className = "msg bad"; $("findmsg").textContent = j.detail || "Could not start"; return; }
+  meta.robots_ready = false;                                   // so the new positions are shown when they arrive
+  pollFind();
+});
+$("stopfind").addEventListener("click", async () => { await fetch(api("/robots/find"), { method: "DELETE" }); pollFind(); });
+
 // ---------------------------------------------------------------- The Blue Alliance
 async function findTba(auto) {
   const msg = $("tbamsg"), sel = $("tbavideos");
@@ -258,7 +283,7 @@ async function refreshMeta() {                      // only what the server comp
   if (!r.ok) return;
   const fresh = await r.json();
   const wasReady = (meta.mp4 || {}).status === "ready";
-  for (const k of ["mp4", "hoot", "report", "report_ready", "hoot_files", "console_files", "tier", "clip", "clip_ready", "source_ready", "match13"]) meta[k] = fresh[k];
+  for (const k of ["mp4", "hoot", "report", "report_ready", "hoot_files", "console_files", "tier", "clip", "clip_ready", "robots", "robots_ready", "robot_finder", "source_ready", "match13"]) meta[k] = fresh[k];
   filesInfo();
   if (wasReady !== ((meta.mp4 || {}).status === "ready")) videoPane();
   const h = (meta.hoot || {}).status;
@@ -290,7 +315,7 @@ async function adminDelete(what, path, question) {
   if (!confirm(question)) return;
   const r = await fetch(api(path), { method: "DELETE" });
   if (!r.ok) { const j = await r.json().catch(() => ({})); alert(j.detail || "Could not delete"); return; }
-  if (what === "hoot" || what === "console") dataChanged();
+  if (what === "hoot" || what === "console" || what === "robots") dataChanged();
   await refreshMeta(); pollRender();
   $("filesmsg").className = "msg ok"; $("filesmsg").textContent = "Deleted the " + what;
 }
@@ -320,6 +345,8 @@ function adminState() {
   $("tiersel").value = meta.tier || "important";
   $("delclip").hidden = !meta.clip_ready;
   $("clipmsg").className = "msg"; $("clipmsg").textContent = meta.clip_ready ? "Clip uploaded (" + (((meta.clip || {}).bytes || 0) / 1048576).toFixed(1) + " MB)" : "";
+  $("delrobots").hidden = !meta.robots_ready;
+  $("robotsmsg").className = "msg"; $("robotsmsg").textContent = meta.robots_ready ? "Shown: " + ((meta.robots || {}).teams || []).join(", ") : "";
 }
 $("tiersel").addEventListener("change", async (e) => {
   const r = await fetch(api(""), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tier: e.target.value }) });
@@ -337,6 +364,18 @@ $("clipfile").addEventListener("change", async (e) => {
   meta = j; setupYoutube(); adminState();
   $("clipmsg").className = "msg ok"; $("clipmsg").textContent += ". Run Auto-sync or set the offset, then tick Include the match video and Render MP4.";
 });
+$("robotsfile").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  $("robotsmsg").className = "msg"; $("robotsmsg").textContent = "Uploading " + f.name + "…";
+  const fd = new FormData(); fd.append("robots", f);
+  const r = await fetch(api("/robots"), { method: "POST", body: fd });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { $("robotsmsg").className = "msg bad"; $("robotsmsg").textContent = j.detail || "Upload failed (" + r.status + ")"; return; }
+  await refreshMeta(); adminState(); dataChanged();
+  $("robotsmsg").className = "msg ok"; $("robotsmsg").textContent += ". Render the MP4 again to show them there.";
+});
+$("delrobots").addEventListener("click", () => adminDelete("robots", "/robots", "Delete the other robots' positions? The match stays; render the MP4 again to remove them there.").then(refreshMeta).then(adminState));
 $("delclip").addEventListener("click", () => adminDelete("clip", "/clip", "Delete the uploaded match clip?").then(refreshMeta).then(() => {
   if (!meta.clip_ready) { const v = $("clipvid"); v.removeAttribute("src"); v.dataset.src = ""; ytPlayer = null; ytReady = false; }
   setupYoutube(); adminState();
@@ -372,6 +411,7 @@ $("del").addEventListener("click", async () => {
   const h0 = (meta.hoot || {}).status;
   if (h0 === "converting" || h0 === "pending" || (meta.report || {}).status === "building") refreshMeta();
   if (["queued", "running"].includes((meta.sync || {}).status)) pollSync();
+  pollFind();
   const tab = new URLSearchParams(location.search).get("tab");
   const tabButton = tab && document.querySelector('.tabs button[data-pane="' + tab + '"]');
   if (tabButton) tabButton.click();

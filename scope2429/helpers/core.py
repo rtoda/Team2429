@@ -1285,6 +1285,7 @@ class RenderJob:
     style: RenderStyle = field(default_factory=RenderStyle)
     trends: list = field(default_factory=list)     # extra entry names for the trend plots (see dash.TrendPanel)
     thresholds: dict = field(default_factory=dict)  # deviation indicator thresholds: rpm / speed / angle (see dash.DEFAULT_THR)
+    others: object = None                          # field_robots.FieldRobots to draw; None = those found in `video` on this computer, if any
     hoot: object = None                            # hoot.HootLog (CTRE device signals in the robot clock), shown in the swerve / PDH panels
 
 
@@ -1299,6 +1300,18 @@ def compose_frame(job: RenderJob, panel: FieldPanel, video_frame, t_log):
 
 
 _DASH_CACHE: dict = {}
+
+
+def _clock_rate(job: RenderJob, compute: bool) -> float:
+    """Seconds of this job's video for one second of its log (webcast.clock_rate): log time t is at offset + (t - t_ref) * rate in the video."""
+    if not job.video:
+        return 1.0
+    try:
+        import webcast
+        return webcast.clock_rate(job.video, job.log, job.offset, compute=compute)
+    except Exception as e:  # noqa - then the video is taken to run at the log's speed, as most do
+        print(f"measuring the video's clock failed: {e}", file=sys.stderr)
+        return 1.0
 
 
 def _fuel_flux(job: RenderJob, compute: bool, progress=None):
@@ -1317,7 +1330,12 @@ def _fuel_flux(job: RenderJob, compute: bool, progress=None):
         left = detect_red_left(job.video)
         if left is None:
             left = job.style.red_left
-        return balls.measure(job.video, job.offset, alliance, cache_path=cache, progress=progress, compute=compute, left_is_red=bool(left))
+        rate = _clock_rate(job, compute)
+        if rate == 1.0:
+            return balls.measure(job.video, job.offset, alliance, cache_path=cache, progress=progress, compute=compute, left_is_red=bool(left))
+        flux = balls.measure(job.video, job.offset, alliance, t_to=168.0 * rate, cache_path=cache, progress=progress, compute=compute,
+                             left_is_red=bool(left))
+        return flux and {**flux, "t": flux["t"] / rate}              # balls counts video seconds
     except Exception as e:  # noqa - the estimate then falls back to the log-only model
         print(f"fuel counting failed: {e}", file=sys.stderr)
         return None
@@ -1332,11 +1350,25 @@ def cached_flux(log: MatchLog, video: str | None, offset: float, red_left: bool 
                                 style=RenderStyle(red_left=red_left)), compute=compute, progress=progress)
 
 
+def _other_robots(job: RenderJob, compute: bool):
+    """The other robots to draw: the job's own, else those followed in its video (robot_tracks.py --app), else None."""
+    if job.others is not None:
+        return job.others
+    if not job.video or not (CACHE_DIR / f"{Path(job.video).stem}_field_robots.npz").exists():
+        return None
+    try:
+        import field_robots
+        return field_robots.load_for_app(job.video, job.log, job.offset, _clock_rate(job, compute))
+    except Exception as e:  # noqa - the field is then drawn without them
+        print(f"the other robots could not be loaded: {e}", file=sys.stderr)
+        return None
+
+
 def get_dash(job: RenderJob, compute_flux: bool = False, progress=None):
     """The (expensive to build) dashboard renderer for this job's log, cached between previews."""
     flux = _fuel_flux(job, compute_flux, progress)
     key = (job.log.path, job.field.name, job.style.red_left, job.drive_name, job.quest_name, tuple(job.trends), id(job.hoot) if job.hoot else None,
-           job.offset if flux is not None else None, job.video if flux is not None else None)
+           (job.offset, _clock_rate(job, False)) if flux is not None else None, job.video if flux is not None else None)
     d = _DASH_CACHE.get(key)
     if d is None:
         import dash
@@ -1347,6 +1379,7 @@ def get_dash(job: RenderJob, compute_flux: bool = False, progress=None):
         _DASH_CACHE[key] = d
     d.title = job.style.title            # editable without rebuilding
     d.battery = job.style.battery
+    d.gui.others = _other_robots(job, compute_flux)         # follows the offset without a rebuild
     if job.thresholds:
         d.thr = {**d.thr, **job.thresholds}
     return d
@@ -1354,13 +1387,14 @@ def get_dash(job: RenderJob, compute_flux: bool = False, progress=None):
 
 def preview(job: RenderJob, t_rel: float):
     """Preview at t_rel seconds after time zero (auto start, or the first enable / start of a log without a match)."""
+    t_video = job.offset + t_rel * _clock_rate(job, False)
     if job.style.dashboard or not job.video:
-        fr = grab_frame(job.video, job.offset + t_rel) if job.video else None
+        fr = grab_frame(job.video, t_video) if job.video else None
         return get_dash(job).render(job.log.t_ref + t_rel, fr)
     vi = video_info(job.video)
     vw = int(round((vi["width"] or 16) / (vi["height"] or 9) * job.height)) // 2 * 2
     panel = FieldPanel(job.field, vw, job.height, job.style)
-    fr = grab_frame(job.video, job.offset + t_rel)
+    fr = grab_frame(job.video, t_video)
     return compose_frame(job, panel, fr, job.log.t_ref + t_rel)
 
 
@@ -1381,16 +1415,18 @@ def render(job: RenderJob, progress=None, cancel=None):
     pre, post_s = job.pre_s, job.post_s
     if not ml.has_match:                     # nothing is known about the clip's end or start: use the log's own
         pre, post_s = min(pre, max(0.0, ml.t_ref - ml.t_first)), 0.0
-    v_start = job.offset - pre
+    rate = _clock_rate(job, True)            # the video is played this much faster, picture and sound, to keep up with the log
+    v_start = job.offset - pre * rate
     lead = 0.0
     if novideo:
         v_start = 0.0
     elif v_start < 0:        # video starts after our desired start: just start at 0
-        lead = -v_start
+        lead = -v_start / rate
         v_start = 0.0
     dur = pre - lead + ml.match_len + post_s
     if vi["duration"]:
-        dur = min(dur, vi["duration"] - v_start)
+        dur = min(dur, (vi["duration"] - v_start) / rate)
+    speed = "" if rate == 1.0 else f"setpts=PTS/{rate:.6f},"
     nframes = int(dur * job.fps)
     t_log0 = ml.t_ref - pre + lead
 
@@ -1405,21 +1441,23 @@ def render(job: RenderJob, progress=None, cancel=None):
         if novideo:                           # the trend plots fill the slot, nothing to overlay
             args = raw + ["-vf", f"{post}format=yuv420p"]
         else:
-            args = raw + ["-ss", f"{v_start:.3f}", "-t", f"{dur:.3f}", "-i", job.video,
+            args = raw + ["-ss", f"{v_start:.3f}", "-t", f"{dur * rate:.3f}", "-i", job.video,
                           "-filter_complex",
-                          f"[1:v]scale=960:540:force_original_aspect_ratio=decrease:flags=bicubic,"
+                          f"[1:v]{speed}scale=960:540:force_original_aspect_ratio=decrease:flags=bicubic,"
                           f"pad=960:540:(ow-iw)/2:(oh-ih)/2,fps={job.fps},setsar=1[r];"
                           f"[0:v][r]overlay=960:0:shortest=1,{post}format=yuv420p[v]",
                           "-map", "[v]"]
     else:
         args = [ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y",
                 "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{vw}x{H}", "-r", str(job.fps), "-i", "-",
-                "-ss", f"{v_start:.3f}", "-t", f"{dur:.3f}", "-i", job.video,
+                "-ss", f"{v_start:.3f}", "-t", f"{dur * rate:.3f}", "-i", job.video,
                 "-filter_complex",
-                f"[1:v]scale={vw}:{H}:flags=bicubic,fps={job.fps},setsar=1[r];[0:v][r]hstack=inputs=2,format=yuv420p[v]",
+                f"[1:v]{speed}scale={vw}:{H}:flags=bicubic,fps={job.fps},setsar=1[r];[0:v][r]hstack=inputs=2,format=yuv420p[v]",
                 "-map", "[v]"]
     if vi["has_audio"]:
         args += ["-map", "1:a:0?", "-c:a", "aac", "-b:a", "96k", "-ac", "2"]
+        if rate != 1.0:
+            args += ["-filter:a", f"atempo={rate:.6f}"]
     args += ["-c:v", "libx264", "-preset", "medium", "-crf", str(job.crf), "-profile:v", "high",
              "-level", "5.1" if (dsh and H * 2 > 1080) else "4.0", "-movflags", "+faststart", "-shortest", "-r", str(job.fps), job.out_path]
     proc = subprocess.Popen(args, stdin=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NO_WINDOW)

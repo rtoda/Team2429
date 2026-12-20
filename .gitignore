@@ -47,6 +47,10 @@ scout2429_web/worker/training/runs/
 scout2429_web/worker/training/*.jpg
 scout2429_web/work/
 
+# ---- Pictures from event broadcasts: they show people, and they are someone else's video
+scope2429_robots/camera_refs/*.jpg
+scope2429_robots/camera_refs/*.png
+
 # ---- Temporary upload archives (scp / tar of the web apps for the server)
 *.tar
 *.tgz

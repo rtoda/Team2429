@@ -655,6 +655,11 @@ class App(tk.Tk):
             # the battery the robot logged: looked up here because it reads the log once more (seconds on a long one), which
             # must not happen on the Tk thread in _log_loaded
             ml.robot_battery = self._battery_of(None, path, ml)
+            # how fast its video's clock runs, for a match synced before that was measured (about 15 s, once per video)
+            rec = (self.settings.get("per_log") or {}).get(Path(path).name) or {}
+            if rec.get("video"):
+                self._progress_cb(0.5, "Measuring the video's clock (once per video)…")
+                self._video_rate(rec["video"], ml, float(rec.get("offset") or 0.0))
             return ml
         self._run(work, self._log_loaded, "Reading log…")
 
@@ -931,8 +936,20 @@ class App(tk.Tk):
         self._viewer_controls_refresh()
         if self.ml and self.ml.has_match and abs(self._offset()) < 1e-6:
             self._auto_sync()
+        elif self.ml and self.ml.has_match:
+            ml, off = self.ml, self._offset()
+            self._run(lambda: self._video_rate(path, ml, off), lambda _rate: self._schedule_preview(50), "Measuring the video's clock…")
         else:
             self._schedule_preview(50)
+
+    @staticmethod
+    def _video_rate(video, ml, offset):
+        """webcast.clock_rate, measured now and kept for the preview; 1.0 if it cannot be (that must not stop a load or a sync)."""
+        try:
+            import webcast
+            return webcast.clock_rate(video, ml, offset)
+        except Exception:  # noqa
+            return 1.0
 
     def _auto_red_left(self, path):
         """Set the "Red alliance on left" box to what the loaded broadcast video shows (the left score box of the
@@ -967,8 +984,14 @@ class App(tk.Tk):
         if not self.ml.has_match:
             return messagebox.showinfo("Sync", "This log has no match start, so there is nothing to sync the video to.")
 
+        video, ml = self.video_path, self.ml
+
+        def work():
+            off, conf, det = webcast.sync_video(video, ml, progress=self._progress_cb)
+            return off, conf, det, self._video_rate(video, ml, off)
+
         def done(res):
-            off, conf, det = res
+            off, conf, det, rate = res
             self.offset_var.set(round(off, 3))
             q = "good" if conf > 6 and det["ratio"] > 1.15 else ("fair" if conf > 4 else "LOW — check preview")
             if det.get("text"):                         # what webcast.sync_video used: the hub arrows and / or the match clock, or the sound alone
@@ -978,10 +1001,12 @@ class App(tk.Tk):
                                   + (f" (the sound said {det['sound_off']:.1f} s)" if abs(det["sound_off"] - off) > 1.0 else ""))
             else:
                 self.conf_var.set(f"auto-sync confidence {conf:.1f} ({q}); match clock not readable, sound only")
+            if rate != 1.0:
+                self.conf_var.set(self.conf_var.get() + f"; this video runs {abs(rate - 1):.1%} {'slow' if rate > 1 else 'fast'}, corrected")
             self._save()
             self._schedule_preview(50)
         import webcast
-        self._run(lambda: webcast.sync_video(self.video_path, self.ml, progress=self._progress_cb), done,
+        self._run(work, done,
                   "Auto-syncing from the hub arrows, the match clock and the sound…")
 
     def _jump(self, label, tv):
@@ -1397,8 +1422,10 @@ class App(tk.Tk):
                     except Exception:  # noqa
                         pass
                 webcast.calibrate(day, items, self.day_cal, lambda fr, msg: self._progress_cb(fr * 0.5, msg))
-            return webcast.clip_match(path, ml, days, progress=lambda fr, msg: self._progress_cb(0.5 + fr / 2, msg),
-                                      cal=self.day_cal)
+            c = webcast.clip_match(path, ml, days, progress=lambda fr, msg: self._progress_cb(0.5 + fr / 2, msg),
+                                   cal=self.day_cal)
+            self._video_rate(c.path, ml, c.offset)
+            return c
 
         def done(c):
             self._apply_day_cal({k: list(v) for k, v in self.day_cal.items()})

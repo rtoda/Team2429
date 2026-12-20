@@ -15,6 +15,7 @@ on the team server behind Cloudflare Access and a Cloudflare Tunnel.
 | `scout2429_web/` | Scout2429 (8010) | scouting from Statbotics / TBA / match13 plus scouts' judgement |
 | `scope2429_web/` | Scope2429 Web (8000) | match-log archive and replays |
 | `scope2429/` | copy of the desktop Scope2429 | **do not edit here**: change it in FRC2429_2026 and run `tools/sync_scope2429.py` |
+| `scope2429_robots/` | the robot finder for Scope2429 Web (`worker.py`, its own image, compose profile `robots`) | runs AGPL-3.0 models: none of its code or models may go into `scope2429/` or `scope2429_web/` (a test checks); they share only `<data>/robots_jobs`. `helpers/` and `camera_refs/` are copies, like `scope2429/` |
 | `tunnel2429/` | the team's one Cloudflare Tunnel (`cloudflared`) | reaches each app by container name (`portal:8030`, `gear:8020`, `scout:8010`, `scope:8000`) on the external Docker network `team2429`; app ports are published to `127.0.0.1` only |
 | `tools/` | `pack.sh` (pack for the server), `sync_scope2429.py` | |
 

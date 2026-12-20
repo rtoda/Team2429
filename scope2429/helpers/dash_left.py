@@ -129,6 +129,7 @@ class GuiPanel:
         b = np.zeros((357, 357, 4), np.uint8)
         rrect(b, 12, 12, 345, 345, (0, 255, 76, 160), 59, 24)
         self.icon_border = cv2.resize(b, (int(icon_px * 49 / 41),) * 2, interpolation=cv2.INTER_AREA)
+        self.others = None                                         # field_robots.FieldRobots: the other robots, followed in the match video
         self._base_sig = self._data_sig()
         self.base = self._make_base()
 
@@ -283,6 +284,36 @@ class GuiPanel:
             blit(img, rotated(border, ang), p0[0], p0[1])
         blit(img, rotated(icon, ang), p0[0], p0[1], alpha)
 
+    def _other_robots(self, img, t):
+        """The other robots' numbers where they are, in their alliance's colour; paler while one is hidden for a moment.  Behind every robot,
+        ours too (from its log), a line shows where it was in the last seconds."""
+        ours, last = [], None
+        for s in np.arange(t - self.others.TRAIL_S, t + 1e-6, 0.1):
+            p = self.tel.get("drive", s)
+            if p is None or not (0 <= p[0] <= self.fp.f.w_m and 0 <= p[1] <= self.fp.f.h_m):
+                ours, last = [], None
+                continue
+            if last is not None and math.hypot(p[0] - last[0], p[1] - last[1]) > 1.0:
+                ours = []                                          # the odometry was reset: that was not driving
+            ours.append(p[:2])
+            last = p
+        for blue, pts in [*self.others.trails(t), (self.ml.is_blue, ours)]:
+            if len(pts) > 1:
+                line = np.array([self.fpx(*p) for p in pts])
+                cv2.polylines(img, [np.round(line * 16).astype(np.int32)], False, (255, 150, 40) if blue else (60, 60, 255), 2, cv2.LINE_AA, shift=4)
+        for team, blue, x, y, seen in self.others.at(t):
+            px, py = self.fpx(x, y)
+            (w, h), _ = cv2.getTextSize(str(team), F, 0.4, 1)
+            col, back = ((200, 60, 0) if blue else (20, 20, 210)), (255, 255, 255)
+            x0, y0, x1, y1 = int(px - w / 2 - 4), int(py - h / 2 - 4), int(px + w / 2 + 4), int(py + h / 2 + 4)
+            if seen:
+                rrect(img, x0, y0, x1, y1, back, 4)
+                rrect(img, x0, y0, x1, y1, col, 4, 2)
+            else:
+                col = tuple((c + 190) // 2 for c in col)
+                rrect(img, x0, y0, x1, y1, (190, 190, 190), 4)
+            cv2.putText(img, str(team), (x0 + 4, y1 - 4), F, 0.4, col, 1, cv2.LINE_AA)
+
     # ----------------------------------------------------------------- render
     def render(self, t):
         tel, ml = self.tel, self.ml
@@ -292,6 +323,8 @@ class GuiPanel:
                 self._base_sig, self.base = sig, self._make_base()
         img = self.base.copy()
         g = lambda k, d=None: tel.get(k, t, d)
+        if self.others is not None:
+            self._other_robots(img, t)
         # ---- field: Quest under the robot (the dashboard raises the robot label on top)
         self._pose_icon(img, g("quest"), self.icon_quest, 0.5, self.icon_border)
         # our robot is drawn in its alliance color (red while the alliance is unknown: shop practice, a log without a match)

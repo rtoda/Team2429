@@ -10,3 +10,6 @@ pyntcore
 #   imageio-ffmpeg  a bundled ffmpeg for reading video, audio sync and rendering MP4 (not needed if ffmpeg is on your PATH)
 yt-dlp
 imageio-ffmpeg
+
+# For finding robots in a match video (helpers/robots.py, experimental; run by hand, nothing in the app uses it yet).  Imported lazily.
+onnxruntime

@@ -3,6 +3,8 @@
 #   scope   the Scope2429 website.  Its port is NOT published: only the team's Cloudflare Tunnel (tunnel2429/) reaches it, as
 #           http://scope:8000 on the shared network.  (The tunnel used to live in this file; moving from that setup, run
 #           docker compose up -d --remove-orphans  once, to stop the old tunnel container.)
+#   robots  finds the other robots in the match videos (scope2429_robots/worker.py).  Off unless asked for, because it is heavy:
+#           docker compose --profile robots up -d --build       (with an NVIDIA GPU: see docker-compose.gpu.yml)
 services:
   scope:
     build:
@@ -26,6 +28,30 @@ services:
         limits:
           cpus: "${SCOPE_CPUS:-2}"
           memory: "${SCOPE_MEM:-3g}"
+
+  robots:
+    profiles: ["robots"]
+    build:
+      context: ..
+      dockerfile: scope2429_robots/Dockerfile
+    restart: unless-stopped
+    # no env_file: this program is given none of the site's secrets, reads its data without being able to change it, and publishes nothing
+    environment:
+      ROBOTS_THREADS: "${ROBOTS_THREADS:-0}"
+    volumes:
+      - ${DATA_PATH:-./data}:/data:ro
+      - type: bind
+        source: ${DATA_PATH:-./data}/robots_jobs       # made by the website when it starts: start that first
+        target: /jobs
+        bind:
+          create_host_path: false
+    networks: [default]
+    cpu_shares: 256                                    # a quarter of a normal share: the live sites go first when both want the CPU
+    deploy:
+      resources:
+        limits:
+          cpus: "${ROBOTS_CPUS:-3}"
+          memory: "${ROBOTS_MEM:-3g}"
 
 networks:
   team2429:                # the private network the team's Cloudflare Tunnel (tunnel2429/) reaches every site on

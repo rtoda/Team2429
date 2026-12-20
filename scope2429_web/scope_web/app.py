@@ -26,6 +26,7 @@ from pydantic import BaseModel
 from .roster import Roster
 from .auth import MEMBER_SESSION_SECONDS, SESSION_COOKIE, SESSION_SECONDS, Auth
 from .backup import key_ok, source_files, stream_zip
+from .finder import RobotFinder
 from .config import Settings, settings_from_env
 from .jobs import RenderQueue, SyncQueue
 from .pipeline import Pipeline
@@ -79,6 +80,7 @@ def create_app(settings: Settings | None = None, auth_verifier=None, replay_serv
     pipeline = Pipeline(store, settings, replay_mod, replay_service, renders, start=start_worker)
     syncs = SyncQueue(store, settings, replay_mod, renders.heavy, start=start_worker, replay_drop=lambda lid: replay_service.drop(lid))
     pipeline.syncs = syncs
+    finder = RobotFinder(store, replay_mod.robots_mod.parse, start=start_worker)      # a separate program finds the other robots (finder.py)
     renders.on_rendered = pipeline.submit       # a render with the match video read the fuel counter: rebuild the report with it
     if start_worker:                                           # logs from before the archive existed get their report (and video) too
         for m in store.list():
@@ -102,7 +104,7 @@ def create_app(settings: Settings | None = None, auth_verifier=None, replay_serv
     app = FastAPI(title="Scope2429", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings, app.state.store, app.state.auth = settings, store, auth
     app.state.replay, app.state.renders, app.state.pipeline = replay_service, renders, pipeline
-    app.state.syncs = syncs
+    app.state.syncs, app.state.finder = syncs, finder
     csp = page_csp(settings)
 
     OPEN_PATHS = {"/login", "/logout", "/healthz", "/robots.txt", "/apple-touch-icon.png", "/apple-touch-icon-precomposed.png"}
@@ -159,6 +161,8 @@ def create_app(settings: Settings | None = None, auth_verifier=None, replay_serv
         m["missing_files"] = pipeline.waiting_for(lid)               # what the match still needs before it is processed
         m["tier"] = tier_of(meta)
         m["clip_ready"] = store.clip_path(lid).exists()
+        m["robots_ready"] = store.robots_path(lid).exists()
+        m["robot_finder"] = finder.worker()
         m["source_ready"] = replay_mod.cached_video(meta.get("youtube_url")) is not None
         m["report_ready"] = store.report_path(lid).exists()
         m["hoot"] = {k: v for k, v in (meta.get("hoot") or {}).items() if k != "converted"}
@@ -167,7 +171,7 @@ def create_app(settings: Settings | None = None, auth_verifier=None, replay_serv
     def entry_for(meta: dict):
         hoots = tuple((meta.get("hoot") or {}).get("converted") or [])
         return app.state.replay.entry(meta["id"], store.log_path(meta["id"]), meta.get("title", ""), meta.get("red_left", True), hoots,
-                                      battery=battery_of(meta))
+                                      battery=battery_of(meta), robots=store.robots_path(meta["id"]))
 
     def meta_or_404(log_id: str) -> dict:
         try:
@@ -571,7 +575,7 @@ def create_app(settings: Settings | None = None, auth_verifier=None, replay_serv
 
   meta/<id>.json        what the site knows about a match: title, event, tier (important / practice), battery, YouTube link and
                         sync offset, match odds, and the state of its report and MP4.  JSON, readable in any text editor
-  logs/<id>/            the files that were uploaded: the robot's .wpilog, console_*.log, hoot/*.hoot, clip.mp4   (logs, all)
+  logs/<id>/            the files that were uploaded: the robot's .wpilog, console_*.log, hoot/*.hoot, clip.mp4, robots.json   (logs, all)
   reports/<id>.html     the match report and its one-page picture <id>.png                                          (all)
   videos/<id>.mp4       the rendered dashboard video                                                                (all)
 {"  source/               the site's code (scope2429_web): not needed to restore the data, but there to rebuild or change it" + chr(10) if source else ""}
@@ -625,6 +629,57 @@ and the downloaded YouTube videos and tools, which are fetched again when needed
         store.delete_clip(log_id)
         store.patch_internal(log_id, clip={"status": "none"})
         return {"deleted": "clip"}
+
+    # ------------------------------------------------------------------ the other robots' positions (admins)
+    @app.post("/api/logs/{log_id}/robots")
+    def upload_robots(log_id: str, robots: UploadFile = File(...), _: str = Depends(admin_user)):
+        """Where the other robots were, found in the match video on a laptop (the desktop Scope2429's field_robots.py).  Only positions come
+        here: the models that find them are AGPL and are not part of this site."""
+        meta_or_404(log_id)
+        try:
+            found = store.save_robots(log_id, robots.file, replay_mod.robots_mod.parse)
+        except UploadError as e:
+            raise HTTPException(400, str(e))
+        store.patch_internal(log_id, robots={"teams": found["teams"], "at": store.now()})
+        return public(meta_or_404(log_id))
+
+    @app.post("/api/logs/{log_id}/robots/find")
+    def find_robots(log_id: str, _: dict = Depends(editable)):
+        """Ask the robot finder to find the other robots in this match's video."""
+        meta = meta_or_404(log_id)
+        if not finder.worker()["running"]:
+            raise HTTPException(503, "the robot finder is not running on the server")
+        clip = store.clip_path(log_id).exists()
+        if not clip and not meta.get("youtube_url"):
+            raise HTTPException(400, "add the YouTube link first")
+        if not meta.get("has_match"):
+            raise HTTPException(400, "this log has no match start, so its robots cannot be lined up with a video")
+        try:
+            by = replay_mod.tba_lookup(entry_for(meta).ml, settings.tba_auth_key)["teams"]
+            teams = [int(v) for c in ("red", "blue") for v in by.get(c) or []]
+        except Exception:  # noqa - offline, refused, a team like "254B"
+            teams = []
+        if len(teams) != 6:
+            raise HTTPException(502, "the six teams of this match could not be looked up on The Blue Alliance (needs TBA_AUTH_KEY on the server)")
+        store.check_space()
+        return finder.submit(log_id, teams, meta.get("youtube_url") or "", clip, float(meta.get("offset") or 0.0))
+
+    @app.get("/api/logs/{log_id}/robots/find")
+    def find_robots_status(log_id: str, _: str = Depends(user)):
+        meta_or_404(log_id)
+        return finder.status(log_id)
+
+    @app.delete("/api/logs/{log_id}/robots/find")
+    def cancel_find_robots(log_id: str, _: dict = Depends(editable)):
+        finder.cancel(log_id)
+        return {"ok": True}
+
+    @app.delete("/api/logs/{log_id}/robots")
+    def delete_robots(log_id: str, _: str = Depends(admin_user)):
+        meta_or_404(log_id)
+        store.delete_robots(log_id)
+        store.patch_internal(log_id, robots={}, robots_job={})
+        return {"deleted": "robots"}
 
     # ------------------------------------------------------------------ the replay
     @app.get("/api/logs/{log_id}/frame.jpg")

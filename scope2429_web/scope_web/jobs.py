@@ -165,7 +165,7 @@ class RenderQueue:
             log=ml, video=video, offset=offset, out_path=str(tmp), field=self.replay.load_field(self.settings.field_config),
             quest_name=self.replay.QUEST, drive_name=self.replay.DRIVE, height=self.settings.render_height,
             style=core.RenderStyle(red_left=bool(meta.get("red_left", True)), title=meta.get("title", ""), battery=battery_of(meta)),
-            hoot=hoot_log)
+            hoot=hoot_log, others=self.replay.load_robots(self.store.robots_path(log_id), ml))
 
         def progress(frac, msg):
             self._set(log_id, status="rendering", progress=float(frac), message=str(msg)[:80])

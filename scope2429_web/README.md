@@ -87,6 +87,12 @@ An *Important* log (real matches, kept shop practices), with its report, MP4, ho
 everyone can still open and replay it. Uploads always start as Practice (unless an admin files one as Important); an admin promotes or demotes with
 the **Promote / Demote** button in the table or the list selector on the match page. A log from before this feature has no tier and counts as Important.
 
+**Other robots on the field:** the replay and the MP4 can show every robot's team number and its last 2 seconds of movement on the dashboard's
+field. **Find the other robots** on the match page asks the robot finder, a separate program on the server
+([`scope2429_robots/`](../scope2429_robots/README.md)), to find them in the match video. Render the MP4 again afterwards. The button is only there
+while that program runs. The models it uses are AGPL-3.0, so nothing of it is in this site, which only gets positions. An admin can also
+upload a `.robots.json` made with the desktop Scope2429; a file made from another robot log is refused.
+
 **Match clip (admins):** for a match with no video of its own on TBA / YouTube (for example Q13 at SoCal Showdown), cut the clip with the desktop
 Scope2429 and upload it from the match page (Admin card > Upload match clip). Render and Auto-sync then use it instead of a YouTube download,
 with the match start offset from the page.

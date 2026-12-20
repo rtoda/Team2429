@@ -401,14 +401,16 @@ def _can(tel, ml, win, rel):
     sec = Section("CAN buses")
     a, b = win
     scale = T.can_util_scale(tel)
-    cols = ["bus", "mean %", "max %", "s over 70 %", "bus-off", "TX-full", "rx errors", "tx errors"]
-    rows, worst, n_off, n_full = [], 0.0, 0, 0
+    cols = ["bus", "busy from", "mean %", "max %", "s over 70 %", "bus-off", "TX-full", "rx errors", "tx errors"]
+    rows, worst, n_off, n_full, robot_only = [], 0.0, 0, 0, False
     for bus, what in T.CAN_BUSES:
-        nu = _num(tel.by_key.get(f"{bus}_util"), a, b)
+        s_util, s_scale, src = T.can_util(tel, bus)
+        nu = _num(s_util, a, b)
         if nu is None:
             continue
         t, x = nu
-        x = x * scale
+        x = x * s_scale
+        robot_only |= src == "robot"
         d = np.diff(t)
         i = int(np.argmax(x))
         mean, top = _tw_mean(t, x), float(x[i])
@@ -431,7 +433,7 @@ def _can(tel, ml, win, rel):
                         n_off += 1
                     else:
                         n_full += 1
-        rows.append([bus, f"{mean:.1f}", f"{top:.1f}", f"{over:.0f}", *counts])
+        rows.append([bus, "Teensy" if src == "teensy" else "robot", f"{mean:.1f}", f"{top:.1f}", f"{over:.0f}", *counts])
     if not rows:
         sec.add("info", "no CAN bus data in this log (the robot has logged it since 2026-10-25)")
         return sec
@@ -447,7 +449,10 @@ def _can(tel, ml, win, rel):
     sec.kpi("CAN bus-off", str(n_off), "bad" if n_off else "ok")
     sec.note = ("Utilization is read once a second.  Bus-off and TX-full are running totals on the robot; a rise during the match is "
                 "the event.  A bus above about 70 % leaves little room for a burst, and bus-off means the controller disconnected "
-                f"from that bus.  The unit is taken as percent and is not checked against a bus analyzer{' (this log held fractions, shown x100)' if scale == 100.0 else ''}.")
+                "from that bus.  'Teensy' rows are measured on the wire by the Teensy on the SystemCore's USB port and are real percent.  "
+                + ("'robot' rows are Phoenix's own bus_utilization, which on 2026-12-13 did not convert to percent on any bus "
+                   "(comp_system_core/docs/can_utilization_2026-12-13.md): read them for shape, not size"
+                   f"{' (this log held fractions, shown x100)' if scale == 100.0 else ''}." if robot_only else ""))
     return sec
 
 

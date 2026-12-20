@@ -7,7 +7,7 @@
 set -e
 cd "$(dirname "$0")/.."
 apps=("$@")
-[ ${#apps[@]} -eq 0 ] && apps=(portal2429_web gear2429_web scout2429_web scope2429_web scope2429 tunnel2429)
+[ ${#apps[@]} -eq 0 ] && apps=(portal2429_web gear2429_web scout2429_web scope2429_web scope2429 scope2429_robots tunnel2429)
 tar --exclude=__pycache__ --exclude=.pytest_cache --exclude=.venv --exclude=data --exclude=vendors --exclude=.env \
     --exclude=training --exclude=build --exclude=voices -czf /tmp/team2429.tgz "${apps[@]}"
 ls -lh /tmp/team2429.tgz
